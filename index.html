@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1e293b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Turni Reparto">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Turni Reparto - App</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { margin: 0; background: #f1f5f9; color: #0f172a; font-size: 14px; }
+  .topbar { background: #1e293b; color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .topbar h1 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tab-btn { background: #334155; color: #e2e8f0; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+  .tab-btn.active { background: #2563eb; color: #fff; }
+  .install-btn { background: #10b981; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 13px; display: none; }
+  .status-bar { background: #dcfce7; color: #166534; padding: 6px 20px; font-size: 12px; font-weight: 600; border-bottom: 1px solid #bbf7d0; }
+  .container { max-width: 1380px; margin: 16px auto; padding: 0 16px; }
+  .toolbar { background: #fff; padding: 12px 16px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .btn { padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; cursor: pointer; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: #f8fafc; }
+  .btn-primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-success { background: #16a34a; color: #fff; border-color: #16a34a; }
+  .btn-success:hover { background: #15803d; }
+  .btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-amber { background: #d97706; color: #fff; border-color: #d97706; }
+  .card { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); overflow: hidden; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 850px; }
+  th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: center; vertical-align: middle; }
+  th { background: #f8fafc; font-weight: 700; color: #334155; font-size: 13px; }
+  th.holiday-col { background: #fef2f2; color: #b91c1c; }
+  td.emp-col { text-align: left; font-weight: 600; background: #f8fafc; min-width: 170px; }
+  td.cell-shift { cursor: pointer; min-width: 130px; height: 68px; transition: background 0.15s; }
+  td.cell-shift:hover { background: #eff6ff; }
+  td.holiday-cell { background: #fffafb; }
+  .badge { display: inline-block; padding: 3px 7px; border-radius: 5px; font-size: 12px; font-weight: 700; }
+  .b-work { background: #dbeafe; color: #1e40af; }
+  .b-ferie { background: #fef3c7; color: #92400e; }
+  .b-malattia { background: #fee2e2; color: #991b1b; }
+  .b-104 { background: #f3e8ff; color: #6b21a8; }
+  .b-permesso { background: #ffedd5; color: #9a3412; }
+  .b-riposo { background: #f1f5f9; color: #475569; }
+  .sub-info { font-size: 11px; color: #475569; margin-top: 3px; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; border-radius: 12px; max-width: 520px; width: 100%; padding: 20px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); max-height: 92vh; overflow-y: auto; }
+  .modal h2 { margin: 0 0 12px; font-size: 17px; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  input[type="text"], input[type="time"], input[type="number"], input[type="date"], select {
+    width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;
+  }
+  .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .summary-box { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+  .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 16px; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .pill-tag { font-size: 10px; background: #dc2626; color: #fff; padding: 1px 5px; border-radius: 4px; margin-left: 4px; vertical-align: middle; }
+  @media print {
+    .topbar, .status-bar, .toolbar, .no-print { display: none !important; }
+    body { background: #fff; }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .card { box-shadow: none; }
+    th, td { font-size: 11px; padding: 5px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>📋 Gestione Turni Reparto</h1>
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-cal" onclick="switchTab('cal')">📅 Calendario</button>
+    <button class="tab-btn" id="tab-search" onclick="switchTab('search')">🔍 Ricerca &amp; Festivi</button>
+    <button class="tab-btn" id="tab-staff" onclick="switchTab('staff')">👥 Personale</button>
+    <button class="install-btn" id="btnInstallApp" onclick="installPWA()">📲 Installa App</button>
+  </div>
+</div>
+
+<div class="status-bar" id="statusBar">App pronta (modalità offline attiva). Clicca su una casella per inserire turno o pausa.</div>
+
+<div class="container">
+  <!-- SEZIONE CALENDARIO -->
+  <div id="sec-cal" class="section active">
+    <div class="toolbar">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button class="btn" onclick="changeWeek(-7)">◀ Prec.</button>
+        <strong id="weekTitle" style="font-size:15px; padding:0 6px;"></strong>
+        <button class="btn" onclick="changeWeek(7)">Succ. ▶</button>
+        <button class="btn" onclick="goToday()">Oggi</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <label style="display:inline-flex; align-items:center; gap:5px; font-size:13px; font-weight:600; cursor:pointer; background:#f8fafc; padding:6px 10px; border-radius:6px; border:1px solid #cbd5e1;">
+          <input type="checkbox" id="chkSaturday" onchange="toggleSaturday()"> Includi Sabato
+        </label>
+        <button class="btn btn-primary" onclick="openBulkModal()">⚡ Assegna Settimana</button>
+        <button class="btn" onclick="copyPrevWeek()">📋 Copia Prec.</button>
+        <button class="btn btn-success" onclick="exportJPEG()">🖼️ JPEG</button>
+        <button class="btn btn-amber" onclick="exportPDF()">📄 PDF</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="padding:10px 16px; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12px;">
+        <span>💡 Clicca sull'intestazione di un giorno per segnarlo/toglierlo come <strong>Festivo</strong>. La pausa è sempre esclusa dal conteggio ore.</span>
+        <span id="deptTotalBadge" style="font-weight:700; color:#1e40af;"></span>
+      </div>
+      <div class="table-wrap" id="captureArea">
+        <div id="printHeader" style="display:none; padding:10px 14px; background:#1e293b; color:#fff; font-weight:700; font-size:15px;"></div>
+        <table id="scheduleTable">
+          <thead id="scheduleHead"></thead>
+          <tbody id="scheduleBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEZIONE RICERCA & FESTIVI -->
+  <div id="sec-search" class="section">
+    <div class="toolbar">
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; width:100%;">
+        <div style="flex:1; min-width:200px;">
+          <input type="text" id="searchNameInput" placeholder="Cerca collega per nome (anche archiviati)..." oninput="renderSearch()">
+        </div>
+        <div>
+          <select id="searchEmpSelect" onchange="syncSearchSelect()">
+            <option value="">-- Tutti i colleghi (Attivi + Archivio) --</option>
+          </select>
+        </div>
+        <label style="display:inline-flex; align-items:center; gap:6px; font-weight:600; cursor:pointer;">
+          <input type="checkbox" id="chkOnlyHolidays" checked onchange="renderSearch()"> Solo turni lavorati nelle Feste / Domeniche
+        </label>
+        <button class="btn btn-primary" onclick="renderSearch()">Aggiorna</button>
+      </div>
+    </div>
+    <div class="card" style="padding:16px;">
+      <div id="searchSummary" style="margin-bottom:12px; font-weight:700; color:#1e293b;"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Giorno</th>
+              <th>Collega</th>
+              <th>Stato / Turno</th>
+              <th>Orario &amp; Pausa</th>
+              <th>Ore Lavorate</th>
+              <th>Festività</th>
+            </tr>
+          </thead>
+          <tbody id="searchBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEZIONE PERSONALE & ARCHIVIO -->
+  <div id="sec-staff" class="section">
+    <div class="toolbar">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; width:100%;">
+        <input type="text" id="newEmpName" placeholder="Nome e Cognome nuovo collega..." style="max-width:280px;">
+        <input type="text" id="newEmpRole" placeholder="Mansione / Ruolo (opzionale)" style="max-width:220px;">
+        <button class="btn btn-primary" onclick="addEmployee()">➕ Aggiungi Collega</button>
+      </div>
+    </div>
+    <div class="card" style="padding:16px;">
+      <p style="margin-top:0; color:#475569; font-size:13px;">
+        Rimuovendo un collega dal reparto non verrà più mostrato nelle settimane future, ma <strong>tutto il suo storico turni e festivi rimarrà sempre consultabile</strong> nella scheda Ricerca.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Collega</th>
+              <th>Mansione</th>
+              <th>Stato Reparto</th>
+              <th>Turni Registrati</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="staffBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE SINGOLO TURNO -->
+<div class="modal-backdrop" id="shiftModal">
+  <div class="modal">
+    <h2 id="modalTitle">Modifica Turno</h2>
+    <div class="form-group">
+      <label>Tipologia Giornata</label>
+      <select id="mType" onchange="toggleShiftFields()">
+        <option value="work">Lavoro (Turno Ordinario / Festivo)</option>
+        <option value="ferie">Ferie</option>
+        <option value="malattia">Malattia</option>
+        <option value="104">Legge 104</option>
+        <option value="permesso">Permesso Giornaliero</option>
+        <option value="riposo">Riposo</option>
+      </select>
+    </div>
+
+    <div id="workFields">
+      <div class="preset-bar">
+        <button type="button" class="btn" onclick="applyPreset('06:00','14:00','','')">Mattina (06-14)</button>
+        <button type="button" class="btn" onclick="applyPreset('14:00','22:00','','')">Pomeriggio (14-22)</button>
+        <button type="button" class="btn" onclick="applyPreset('08:00','17:00','12:30','13:30')">Spezzato (08-17)</button>
+        <button type="button" class="btn" onclick="applyPreset('22:00','06:00','','')">Notte (22-06)</button>
+      </div>
+      <div class="form-row form-group">
+        <div>
+          <label>Ingresso</label>
+          <input type="time" id="mStart" value="08:00" oninput="updateLiveCalc()">
+        </div>
+        <div>
+          <label>Uscita</label>
+          <input type="time" id="mEnd" value="16:00" oninput="updateLiveCalc()">
+        </div>
+      </div>
+      <div class="form-row form-group">
+        <div>
+          <label>Inizio Pausa (esclusa dalle ore)</label>
+          <input type="time" id="mBreakStart" oninput="updateLiveCalc()">
+        </div>
+        <div>
+          <label>Fine Pausa <button type="button" style="float:right; font-size:11px; cursor:pointer;" onclick="clearBreak('m')">Azzera</button></label>
+          <input type="time" id="mBreakEnd" oninput="updateLiveCalc()">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Eventuali Ore di Permesso dentro il turno (sottratte dal totale)</label>
+        <input type="number" id="mPermHours" min="0" max="12" step="0.5" value="0" oninput="updateLiveCalc()">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Note (opzionale)</label>
+      <input type="text" id="mNote" placeholder="Es. Copertura reparto, straordinario...">
+    </div>
+
+    <div class="summary-box" id="liveCalcBox">Ore lavorate nette: 8.00 h</div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-danger" onclick="deleteShift()">Svuota</button>
+      <button type="button" class="btn" onclick="closeModal('shiftModal')">Annulla</button>
+      <button type="button" class="btn btn-primary" onclick="saveShift('none')">Salva</button>
+      <button type="button" class="btn btn-success" onclick="saveShift('jpeg')">Salva + JPEG</button>
+      <button type="button" class="btn btn-amber" onclick="saveShift('pdf')">Salva + PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE ASSEGNA SETTIMANA -->
+<div class="modal-backdrop" id="bulkModal">
+  <div class="modal">
+    <h2>⚡ Assegna Turno Settimanale</h2>
+    <div class="form-group">
+      <label>Collega</label>
+      <select id="bEmp"></select>
+    </div>
+    <div class="form-group">
+      <label>Giorni da compilare</label>
+      <select id="bDays">
+        <option value="weekdays">Dal Lunedì al Venerdì</option>
+        <option value="all">Tutti i giorni visibili in tabella</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Tipologia</label>
+      <select id="bType" onchange="toggleBulkFields()">
+        <option value="work">Lavoro</option>
+        <option value="ferie">Ferie</option>
+        <option value="malattia">Malattia</option>
+        <option value="104">Legge 104</option>
+        <option value="riposo">Riposo</option>
+      </select>
+    </div>
+    <div id="bulkWorkFields">
+      <div class="form-row form-group">
+        <div>
+          <label>Ingresso</label>
+          <input type="time" id="bStart" value="08:00">
+        </div>
+        <div>
+          <label>Uscita</label>
+          <input type="time" id="bEnd" value="17:00">
+        </div>
+      </div>
+      <div class="form-row form-group">
+        <div>
+          <label>Inizio Pausa (esclusa)</label>
+          <input type="time" id="bBreakStart" value="12:30">
+        </div>
+        <div>
+          <label>Fine Pausa <button type="button" style="float:right; font-size:11px; cursor:pointer;" onclick="clearBreak('b')">Azzera</button></label>
+          <input type="time" id="bBreakEnd" value="13:30">
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" onclick="closeModal('bulkModal')">Annulla</button>
+      <button type="button" class="btn btn-primary" onclick="saveBulk()">Applica alla Settimana</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Registrazione Service Worker per funzionamento offline e installazione PWA
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => setStatus('App pronta e disponibile anche offline!'))
+      .catch(() => {});
+  });
+}
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const btn = document.getElementById('btnInstallApp');
+  if (btn) btn.style.display = 'inline-block';
+});
+
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    document.getElementById('btnInstallApp').style.display = 'none';
+  });
+}
+
+const STORAGE_KEY = 'turni_reparto_pwa_v1';
+let memoryFallback = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  if (memoryFallback) return memoryFallback;
+  return {
+    showSaturday: false,
+    employees: [
+      { id: 'e1', name: 'Marco Rossi', role: 'Capo Turno', active: true },
+      { id: 'e2', name: 'Luca Bianchi', role: 'Operatore', active: true },
+      { id: 'e3', name: 'Giulia Verdi', role: 'Operatrice', active: true }
+    ],
+    shifts: {},
+    customHolidays: {}
+  };
+}
+
+let state = loadState();
+
+function saveState(msg) {
+  memoryFallback = state;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+  if (msg) setStatus(msg);
+}
+
+function setStatus(text) {
+  const bar = document.getElementById('statusBar');
+  if (bar) bar.textContent = '✅ ' + text;
+}
+
+function getMonday(d) {
+  const date = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const day = date.getDay();
+  const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+  return new Date(date.setDate(diff));
+}
+
+let currentMonday = getMonday(new Date());
+
+function toISO(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function addDays(d, n) {
+  const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  copy.setDate(copy.getDate() + n);
+  return copy;
+}
+
+function getEasterDate(year) {
+  const f = Math.floor,
+    G = year % 19,
+    C = f(year / 100),
+    H = (C - f(C / 4) - f((8 * C + 13) / 25) + 19 * G + 15) % 30,
+    I = H - f(H / 28) * (1 - f(29 / (H + 1)) * f((21 - G) / 11)),
+    J = (year + f(year / 4) + I + 2 - C + f(C / 4)) % 7,
+    L = I - J,
+    month = 3 + f((L + 40) / 44),
+    day = L + 28 - 31 * f(month / 4);
+  return new Date(year, month - 1, day);
+}
+
+function getHolidayName(dateObj) {
+  const iso = toISO(dateObj);
+  if (state.customHolidays && state.customHolidays[iso]) {
+    return state.customHolidays[iso];
+  }
+  const m = dateObj.getMonth() + 1;
+  const d = dateObj.getDate();
+  const fixed = {
+    '1-1': 'Capodanno',
+    '1-6': 'Epifania',
+    '4-25': 'Festa della Liberazione',
+    '5-1': 'Festa dei Lavoratori',
+    '6-2': 'Festa della Repubblica',
+    '8-15': 'Ferragosto',
+    '11-1': 'Tutti i Santi',
+    '12-8': 'Immacolata Concezione',
+    '12-25': 'Natale',
+    '12-26': 'Santo Stefano'
+  };
+  if (fixed[`${m}-${d}`]) return fixed[`${m}-${d}`];
+
+  const easter = getEasterDate(dateObj.getFullYear());
+  const easterMon = addDays(easter, 1);
+  if (toISO(easter) === iso) return 'Pasqua';
+  if (toISO(easterMon) === iso) return 'Pasquetta';
+
+  if (dateObj.getDay() === 0) return 'Domenica';
+  return null;
+}
+
+function timeToMinutes(t) {
+  if (!t || !t.includes(':')) return null;
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function diffMinutes(startStr, endStr) {
+  const s = timeToMinutes(startStr);
+  const e = timeToMinutes(endStr);
+  if (s === null || e === null) return 0;
+  let diff = e - s;
+  if (diff < 0) diff += 24 * 60;
+  return diff;
+}
+
+function calcNetHours(shift) {
+  if (!shift || shift.type !== 'work') return 0;
+  const grossMins = diffMinutes(shift.start, shift.end);
+  const breakMins = (shift.breakStart && shift.breakEnd) ? diffMinutes(shift.breakStart, shift.breakEnd) : 0;
+  const permMins = (parseFloat(shift.permHours) || 0) * 60;
+  const netMins = Math.max(0, grossMins - breakMins - permMins);
+  return Math.round((netMins / 60) * 100) / 100;
+}
+
+function formatHours(h) {
+  return h.toFixed(2).replace('.00', '') + ' h';
+}
+
+function getVisibleDays() {
+  const offsets = state.showSaturday ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4, 6];
+  return offsets.map(off => addDays(currentMonday, off));
+}
+
+function renderCalendar() {
+  document.getElementById('chkSaturday').checked = !!state.showSaturday;
+  const days = getVisibleDays();
+  const first = days[0];
+  const last = days[days.length - 1];
+  const opts = { day: '2-digit', month: 'short', year: 'numeric' };
+  const titleText = `Settimana: ${first.toLocaleDateString('it-IT', opts)} – ${last.toLocaleDateString('it-IT', opts)}`;
+  document.getElementById('weekTitle').textContent = titleText;
+  document.getElementById('printHeader').textContent = 'TURNI REPARTO — ' + titleText;
+
+  const dayNames = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+  let headHtml = '<tr><th style="text-align:left; min-width:170px;">Collega</th>';
+  days.forEach(d => {
+    const iso = toISO(d);
+    const hol = getHolidayName(d);
+    const label = `${dayNames[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+    headHtml += `<th class="${hol ? 'holiday-col' : ''}" style="cursor:pointer;" title="Clicca per attivare/disattivare Festivo" onclick="toggleCustomHoliday('${iso}')">
+      ${label} ${hol ? `<div style="font-size:10px; color:#dc2626;">★ ${hol}</div>` : ''}
+    </th>`;
+  });
+  headHtml += '<th style="min-width:95px;">Ore Settimana<br><span style="font-size:10px;font-weight:400;">(pause escluse)</span></th></tr>';
+  document.getElementById('scheduleHead').innerHTML = headHtml;
+
+  const activeEmps = state.employees.filter(e => e.active);
+  let bodyHtml = '';
+  let deptTotal = 0;
+
+  activeEmps.forEach(emp => {
+    let empHours = 0;
+    bodyHtml += `<tr><td class="emp-col">${emp.name}${emp.role ? `<div style="font-size:11px;color:#64748b;font-weight:400;">${emp.role}</div>` : ''}</td>`;
+    days.forEach(d => {
+      const iso = toISO(d);
+      const hol = getHolidayName(d);
+      const s = state.shifts[`${emp.id}_${iso}`];
+      let cellContent = '<span style="color:#cbd5e1; font-size:12px;">+ Aggiungi</span>';
+
+      if (s) {
+        if (s.type === 'work') {
+          const net = calcNetHours(s);
+          empHours += net;
+          const breakTxt = (s.breakStart && s.breakEnd) ? `☕ ${s.breakStart}-${s.breakEnd}` : 'No pausa';
+          const permTxt = (parseFloat(s.permHours) > 0) ? ` | Perm. -${s.permHours}h` : '';
+          cellContent = `
+            <span class="badge b-work">${s.start} - ${s.end}</span>
+            <div class="sub-info">${breakTxt}${permTxt}</div>
+            <div class="sub-info" style="font-weight:700; color:#0f172a;">Netto: ${formatHours(net)}</div>
+          `;
+        } else {
+          const map = {
+            ferie: ['Ferie', 'b-ferie'],
+            malattia: ['Malattia', 'b-malattia'],
+            '104': ['Legge 104', 'b-104'],
+            permesso: ['Permesso', 'b-permesso'],
+            riposo: ['Riposo', 'b-riposo']
+          };
+          const [lbl, cls] = map[s.type] || [s.type, 'b-riposo'];
+          cellContent = `<span class="badge ${cls}">${lbl}</span>`;
+        }
+        if (s.note) {
+          cellContent += `<div class="sub-info" style="font-style:italic;">${s.note}</div>`;
+        }
+      }
+
+      bodyHtml += `<td class="cell-shift ${hol ? 'holiday-cell' : ''}" onclick="openShiftModal('${emp.id}','${iso}')">${cellContent}</td>`;
+    });
+    deptTotal += empHours;
+    bodyHtml += `<td style="font-weight:700; background:#f8fafc; color:#1e40af;">${formatHours(empHours)}</td></tr>`;
+  });
+
+  if (activeEmps.length === 0) {
+    bodyHtml = `<tr><td colspan="${days.length + 2}" style="padding:20px; color:#64748b;">Nessun collega attivo. Vai nella scheda "Personale" per aggiungerne uno.</td></tr>`;
+  }
+
+  document.getElementById('scheduleBody').innerHTML = bodyHtml;
+  document.getElementById('deptTotalBadge').textContent = `Totale Ore Lavorate Reparto: ${formatHours(deptTotal)}`;
+}
+
+function toggleSaturday() {
+  state.showSaturday = document.getElementById('chkSaturday').checked;
+  saveState(state.showSaturday ? 'Sabato mostrato in tabella.' : 'Sabato nascosto dalla tabella.');
+  renderCalendar();
+}
+
+function changeWeek(daysOffset) {
+  currentMonday = addDays(currentMonday, daysOffset);
+  renderCalendar();
+  setStatus('Settimana aggiornata.');
+}
+
+function goToday() {
+  currentMonday = getMonday(new Date());
+  renderCalendar();
+  setStatus('Tornato alla settimana corrente.');
+}
+
+function toggleCustomHoliday(iso) {
+  if (state.customHolidays[iso]) {
+    delete state.customHolidays[iso];
+    saveState('Festività personalizzata rimossa.');
+  } else {
+    const name = prompt('Nome della festività per questa data (es. Santo Patrono):', 'Festivo Reparto');
+    if (name !== null && name.trim() !== '') {
+      state.customHolidays[iso] = name.trim();
+      saveState('Giorno contrassegnato come festivo: ' + name.trim());
+    }
+  }
+  renderCalendar();
+}
+
+function copyPrevWeek() {
+  const days = getVisibleDays();
+  const activeEmps = state.employees.filter(e => e.active);
+  let count = 0;
+  activeEmps.forEach(emp => {
+    days.forEach(d => {
+      const prevD = addDays(d, -7);
+      const prevKey = `${emp.id}_${toISO(prevD)}`;
+      const currKey = `${emp.id}_${toISO(d)}`;
+      if (state.shifts[prevKey]) {
+        state.shifts[currKey] = JSON.parse(JSON.stringify(state.shifts[prevKey]));
+        count++;
+      }
+    });
+  });
+  saveState(`Copiati ${count} turni dalla settimana precedente.`);
+  renderCalendar();
+}
+
+let editingEmpId = null;
+let editingDateIso = null;
+
+function openShiftModal(empId, dateIso) {
+  editingEmpId = empId;
+  editingDateIso = dateIso;
+  const emp = state.employees.find(e => e.id === empId);
+  const existing = state.shifts[`${empId}_${dateIso}`];
+
+  document.getElementById('modalTitle').textContent = `${emp ? emp.name : ''} — ${dateIso.split('-').reverse().join('/')}`;
+  document.getElementById('mType').value = existing ? existing.type : 'work';
+  document.getElementById('mStart').value = (existing && existing.start) ? existing.start : '08:00';
+  document.getElementById('mEnd').value = (existing && existing.end) ? existing.end : '16:00';
+  document.getElementById('mBreakStart').value = (existing && existing.breakStart) ? existing.breakStart : '';
+  document.getElementById('mBreakEnd').value = (existing && existing.breakEnd) ? existing.breakEnd : '';
+  document.getElementById('mPermHours').value = (existing && existing.permHours) ? existing.permHours : 0;
+  document.getElementById('mNote').value = (existing && existing.note) ? existing.note : '';
+
+  toggleShiftFields();
+  updateLiveCalc();
+  document.getElementById('shiftModal').classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function toggleShiftFields() {
+  const type = document.getElementById('mType').value;
+  document.getElementById('workFields').style.display = (type === 'work') ? 'block' : 'none';
+  updateLiveCalc();
+}
+
+function applyPreset(s, e, bs, be) {
+  document.getElementById('mType').value = 'work';
+  document.getElementById('mStart').value = s;
+  document.getElementById('mEnd').value = e;
+  document.getElementById('mBreakStart').value = bs;
+  document.getElementById('mBreakEnd').value = be;
+  toggleShiftFields();
+  updateLiveCalc();
+}
+
+function clearBreak(prefix) {
+  document.getElementById(prefix + 'BreakStart').value = '';
+  document.getElementById(prefix + 'BreakEnd').value = '';
+  if (prefix === 'm') updateLiveCalc();
+}
+
+function updateLiveCalc() {
+  const type = document.getElementById('mType').value;
+  const box = document.getElementById('liveCalcBox');
+  if (type !== 'work') {
+    box.textContent = 'Giornata non lavorativa (0 ore conteggiate).';
+    return;
+  }
+  const start = document.getElementById('mStart').value;
+  const end = document.getElementById('mEnd').value;
+  const bStart = document.getElementById('mBreakStart').value;
+  const bEnd = document.getElementById('mBreakEnd').value;
+  const perm = parseFloat(document.getElementById('mPermHours').value) || 0;
+
+  const grossMins = diffMinutes(start, end);
+  const breakMins = (bStart && bEnd) ? diffMinutes(bStart, bEnd) : 0;
+  const net = calcNetHours({ type: 'work', start, end, breakStart: bStart, breakEnd: bEnd, permHours: perm });
+
+  box.textContent = `Presenza: ${(grossMins/60).toFixed(2)}h | Pausa esclusa: ${breakMins} min | Ore Lavorate Nette: ${formatHours(net)}`;
+}
+
+function saveShift(exportAfter) {
+  const key = `${editingEmpId}_${editingDateIso}`;
+  state.shifts[key] = {
+    type: document.getElementById('mType').value,
+    start: document.getElementById('mStart').value,
+    end: document.getElementById('mEnd').value,
+    breakStart: document.getElementById('mBreakStart').value,
+    breakEnd: document.getElementById('mBreakEnd').value,
+    permHours: parseFloat(document.getElementById('mPermHours').value) || 0,
+    note: document.getElementById('mNote').value.trim()
+  };
+  saveState('Turno salvato con successo.');
+  closeModal('shiftModal');
+  renderCalendar();
+
+  if (exportAfter === 'jpeg') setTimeout(exportJPEG, 150);
+  if (exportAfter === 'pdf') setTimeout(exportPDF, 150);
+}
+
+function deleteShift() {
+  const key = `${editingEmpId}_${editingDateIso}`;
+  delete state.shifts[key];
+  saveState('Casella svuotata.');
+  closeModal('shiftModal');
+  renderCalendar();
+}
+
+function openBulkModal() {
+  const sel = document.getElementById('bEmp');
+  sel.innerHTML = '';
+  state.employees.filter(e => e.active).forEach(emp => {
+    const opt = document.createElement('option');
+    opt.value = emp.id;
+    opt.textContent = emp.name;
+    sel.appendChild(opt);
+  });
+  toggleBulkFields();
+  document.getElementById('bulkModal').classList.add('open');
+}
+
+function toggleBulkFields() {
+  const t = document.getElementById('bType').value;
+  document.getElementById('bulkWorkFields').style.display = (t === 'work') ? 'block' : 'none';
+}
+
+function saveBulk() {
+  const empId = document.getElementById('bEmp').value;
+  if (!empId) return;
+  const mode = document.getElementById('bDays').value;
+  const type = document.getElementById('bType').value;
+  const days = getVisibleDays();
+
+  days.forEach(d => {
+    const dow = d.getDay();
+    if (mode === 'weekdays' && (dow === 0 || dow === 6)) return;
+    state.shifts[`${empId}_${toISO(d)}`] = {
+      type,
+      start: document.getElementById('bStart').value,
+      end: document.getElementById('bEnd').value,
+      breakStart: document.getElementById('bBreakStart').value,
+      breakEnd: document.getElementById('bBreakEnd').value,
+      permHours: 0,
+      note: ''
+    };
+  });
+  saveState('Turno settimanale applicato.');
+  closeModal('bulkModal');
+  renderCalendar();
+}
+
+function exportJPEG() {
+  setStatus('Generazione immagine JPEG in corso...');
+  const days = getVisibleDays();
+  const activeEmps = state.employees.filter(e => e.active);
+  const colW = 155;
+  const nameW = 190;
+  const totW = 110;
+  const width = nameW + days.length * colW + totW + 40;
+  const rowH = 68;
+  const headerH = 95;
+  const height = headerH + Math.max(1, activeEmps.length) * rowH + 50;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(20, 15, width - 40, 42);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 17px sans-serif';
+  ctx.fillText('TURNI REPARTO — ' + document.getElementById('weekTitle').textContent, 34, 42);
+
+  const yHead = 62;
+  ctx.fillStyle = '#f1f5f9';
+  ctx.fillRect(20, yHead, width - 40, 32);
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.strokeRect(20, yHead, width - 40, 32);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('Collega', 30, yHead + 21);
+
+  const dayNames = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+  days.forEach((d, idx) => {
+    const x = 20 + nameW + idx * colW;
+    const hol = getHolidayName(d);
+    if (hol) {
+      ctx.fillStyle = '#fee2e2';
+      ctx.fillRect(x, yHead, colW, 32);
+    }
+    ctx.strokeRect(x, yHead, colW, 32);
+    ctx.fillStyle = hol ? '#b91c1c' : '#0f172a';
+    const lbl = `${dayNames[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+    ctx.fillText(lbl + (hol ? ' ★' : ''), x + 10, yHead + 21);
+  });
+
+  const xTot = 20 + nameW + days.length * colW;
+  ctx.strokeRect(xTot, yHead, totW, 32);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText('Ore Nette', xTot + 14, yHead + 21);
+
+  activeEmps.forEach((emp, rIdx) => {
+    const y = headerH + rIdx * rowH;
+    let empHours = 0;
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(20, y, nameW, rowH);
+    ctx.strokeRect(20, y, nameW, rowH);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(emp.name, 30, y + 30);
+    if (emp.role) {
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px sans-serif';
+      ctx.fillText(emp.role, 30, y + 48);
+    }
+
+    days.forEach((d, cIdx) => {
+      const x = 20 + nameW + cIdx * colW;
+      const iso = toISO(d);
+      const s = state.shifts[`${emp.id}_${iso}`];
+      ctx.fillStyle = getHolidayName(d) ? '#fffafb' : '#ffffff';
+      ctx.fillRect(x, y, colW, rowH);
+      ctx.strokeRect(x, y, colW, rowH);
+
+      if (s) {
+        if (s.type === 'work') {
+          const net = calcNetHours(s);
+          empHours += net;
+          ctx.fillStyle = '#1e40af';
+          ctx.font = 'bold 13px sans-serif';
+          ctx.fillText(`${s.start} - ${s.end}`, x + 10, y + 24);
+          ctx.fillStyle = '#475569';
+          ctx.font = '11px sans-serif';
+          const bTxt = (s.breakStart && s.breakEnd) ? `Pausa ${s.breakStart}-${s.breakEnd}` : 'Senza pausa';
+          ctx.fillText(bTxt, x + 10, y + 41);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.fillText(`Netto: ${formatHours(net)}`, x + 10, y + 57);
+        } else {
+          const labels = { ferie: 'FERIE', malattia: 'MALATTIA', '104': 'LEGGE 104', permesso: 'PERMESSO', riposo: 'RIPOSO' };
+          ctx.fillStyle = '#991b1b';
+          ctx.font = 'bold 13px sans-serif';
+          ctx.fillText(labels[s.type] || s.type.toUpperCase(), x + 10, y + 38);
+        }
+      }
+    });
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(xTot, y, totW, rowH);
+    ctx.strokeRect(xTot, y, totW, rowH);
+    ctx.fillStyle = '#1e40af';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(formatHours(empHours), xTot + 14, y + 38);
+  });
+
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+  const link = document.createElement('a');
+  link.download = `Turni_Reparto_${toISO(days[0])}.jpg`;
+  link.href = dataUrl;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setStatus('File JPEG scaricato!');
+}
+
+function exportPDF() {
+  document.getElementById('printHeader').style.display = 'block';
+  window.print();
+  setTimeout(() => {
+    document.getElementById('printHeader').style.display = 'none';
+  }, 500);
+}
+
+function renderSearch() {
+  const select = document.getElementById('searchEmpSelect');
+  const prevVal = select.value;
+  select.innerHTML = '<option value="">-- Tutti i colleghi (Attivi + Archivio) --</option>';
+  state.employees.forEach(emp => {
+    const opt = document.createElement('option');
+    opt.value = emp.id;
+    opt.textContent = emp.name + (emp.active ? '' : ' [Archiviato]');
+    select.appendChild(opt);
+  });
+  select.value = prevVal;
+
+  const query = document.getElementById('searchNameInput').value.trim().toLowerCase();
+  const selectedId = select.value;
+  const onlyHol = document.getElementById('chkOnlyHolidays').checked;
+
+  const rows = [];
+  Object.keys(state.shifts).forEach(key => {
+    const [empId, iso] = key.split('_');
+    const emp = state.employees.find(e => e.id === empId);
+    if (!emp) return;
+    if (selectedId && emp.id !== selectedId) return;
+    if (query && !emp.name.toLowerCase().includes(query)) return;
+
+    const [y, m, d] = iso.split('-').map(Number);
+    const dateObj = new Date(y, m - 1, d);
+    const hol = getHolidayName(dateObj);
+    const shift = state.shifts[key];
+
+    if (onlyHol) {
+      if (!hol || shift.type !== 'work') return;
+    }
+
+    rows.push({ iso, dateObj, emp, shift, hol });
+  });
+
+  rows.sort((a, b) => b.iso.localeCompare(a.iso));
+
+  const dayNames = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
+  let html = '';
+  let totalHours = 0;
+
+  rows.forEach(r => {
+    const net = calcNetHours(r.shift);
+    totalHours += net;
+    const typeLabels = { work: 'Lavoro', ferie: 'Ferie', malattia: 'Malattia', '104': 'Legge 104', permesso: 'Permesso', riposo: 'Riposo' };
+    const orario = r.shift.type === 'work'
+      ? `${r.shift.start} - ${r.shift.end}` + ((r.shift.breakStart && r.shift.breakEnd) ? ` (Pausa ${r.shift.breakStart}-${r.shift.breakEnd})` : '')
+      : '-';
+
+    html += `<tr>
+      <td><strong>${r.iso.split('-').reverse().join('/')}</strong></td>
+      <td>${dayNames[r.dateObj.getDay()]}</td>
+      <td>${r.emp.name} ${r.emp.active ? '' : '<span class="pill-tag" style="background:#64748b;">Archivio</span>'}</td>
+      <td>${typeLabels[r.shift.type] || r.shift.type}</td>
+      <td>${orario}</td>
+      <td><strong>${r.shift.type === 'work' ? formatHours(net) : '-'}</strong></td>
+      <td>${r.hol ? `<span style="color:#dc2626; font-weight:700;">★ ${r.hol}</span>` : 'Feriale'}</td>
+    </tr>`;
+  });
+
+  if (rows.length === 0) {
+    html = '<tr><td colspan="7" style="padding:20px; color:#64748b;">Nessun turno trovato con i filtri selezionati.</td></tr>';
+  }
+
+  document.getElementById('searchBody').innerHTML = html;
+  document.getElementById('searchSummary').textContent = `Trovati ${rows.length} turni — Totale ore lavorate (pause escluse): ${formatHours(totalHours)}`;
+}
+
+function syncSearchSelect() {
+  document.getElementById('searchNameInput').value = '';
+  renderSearch();
+}
+
+function renderStaff() {
+  let html = '';
+  state.employees.forEach(emp => {
+    const shiftCount = Object.keys(state.shifts).filter(k => k.startsWith(emp.id + '_')).length;
+    html += `<tr>
+      <td style="text-align:left;"><strong>${emp.name}</strong></td>
+      <td>${emp.role || '-'}</td>
+      <td>${emp.active ? '<span class="badge b-work">Attivo in Reparto</span>' : '<span class="badge b-riposo">Archiviato (Storico Intatto)</span>'}</td>
+      <td>${shiftCount}</td>
+      <td>
+        ${emp.active
+          ? `<button class="btn btn-danger" onclick="toggleEmpActive('${emp.id}', false)">Rimuovi dal Calendario</button>`
+          : `<button class="btn btn-success" onclick="toggleEmpActive('${emp.id}', true)">Riattiva in Reparto</button>`
+        }
+      </td>
+    </tr>`;
+  });
+  document.getElementById('staffBody').innerHTML = html;
+}
+
+function addEmployee() {
+  const name = document.getElementById('newEmpName').value.trim();
+  const role = document.getElementById('newEmpRole').value.trim();
+  if (!name) {
+    alert('Inserisci il nome del collega.');
+    return;
+  }
+  state.employees.push({
+    id: 'emp_' + Date.now(),
+    name,
+    role,
+    active: true
+  });
+  document.getElementById('newEmpName').value = '';
+  document.getElementById('newEmpRole').value = '';
+  saveState('Collega aggiunto al reparto: ' + name);
+  renderStaff();
+  renderCalendar();
+}
+
+function toggleEmpActive(id, activeStatus) {
+  const emp = state.employees.find(e => e.id === id);
+  if (!emp) return;
+  emp.active = activeStatus;
+  saveState(activeStatus ? `${emp.name} riattivato nel calendario.` : `${emp.name} rimosso dal calendario (storico conservato).`);
+  renderStaff();
+  renderCalendar();
+}
+
+function switchTab(tab) {
+  ['cal', 'search', 'staff'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('sec-' + t).classList.toggle('active', t === tab);
+  });
+  if (tab === 'cal') renderCalendar();
+  if (tab === 'search') renderSearch();
+  if (tab === 'staff') renderStaff();
+}
+
+renderCalendar();
+</script>
+</body>
+</html>
