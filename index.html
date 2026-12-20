@@ -1,1010 +1,1788 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#1e293b">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Turni Reparto">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
-<title>Turni Reparto - App</title>
-<style>
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  body { margin: 0; background: #f1f5f9; color: #0f172a; font-size: 14px; }
-  .topbar { background: #1e293b; color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-  .topbar h1 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-  .tab-btn { background: #334155; color: #e2e8f0; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
-  .tab-btn.active { background: #2563eb; color: #fff; }
-  .install-btn { background: #10b981; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 13px; display: none; }
-  .status-bar { background: #dcfce7; color: #166534; padding: 6px 20px; font-size: 12px; font-weight: 600; border-bottom: 1px solid #bbf7d0; }
-  .container { max-width: 1380px; margin: 16px auto; padding: 0 16px; }
-  .toolbar { background: #fff; padding: 12px 16px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-  .btn { padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; cursor: pointer; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
-  .btn:hover { background: #f8fafc; }
-  .btn-primary { background: #2563eb; color: #fff; border-color: #2563eb; }
-  .btn-primary:hover { background: #1d4ed8; }
-  .btn-success { background: #16a34a; color: #fff; border-color: #16a34a; }
-  .btn-success:hover { background: #15803d; }
-  .btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }
-  .btn-danger:hover { background: #b91c1c; }
-  .btn-amber { background: #d97706; color: #fff; border-color: #d97706; }
-  .card { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); overflow: hidden; }
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; min-width: 850px; }
-  th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: center; vertical-align: middle; }
-  th { background: #f8fafc; font-weight: 700; color: #334155; font-size: 13px; }
-  th.holiday-col { background: #fef2f2; color: #b91c1c; }
-  td.emp-col { text-align: left; font-weight: 600; background: #f8fafc; min-width: 170px; }
-  td.cell-shift { cursor: pointer; min-width: 130px; height: 68px; transition: background 0.15s; }
-  td.cell-shift:hover { background: #eff6ff; }
-  td.holiday-cell { background: #fffafb; }
-  .badge { display: inline-block; padding: 3px 7px; border-radius: 5px; font-size: 12px; font-weight: 700; }
-  .b-work { background: #dbeafe; color: #1e40af; }
-  .b-ferie { background: #fef3c7; color: #92400e; }
-  .b-malattia { background: #fee2e2; color: #991b1b; }
-  .b-104 { background: #f3e8ff; color: #6b21a8; }
-  .b-permesso { background: #ffedd5; color: #9a3412; }
-  .b-riposo { background: #f1f5f9; color: #475569; }
-  .sub-info { font-size: 11px; color: #475569; margin-top: 3px; }
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
-  .modal-backdrop.open { display: flex; }
-  .modal { background: #fff; border-radius: 12px; max-width: 520px; width: 100%; padding: 20px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); max-height: 92vh; overflow-y: auto; }
-  .modal h2 { margin: 0 0 12px; font-size: 17px; }
-  .form-group { margin-bottom: 12px; }
-  .form-group label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
-  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  input[type="text"], input[type="time"], input[type="number"], input[type="date"], select {
-    width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;
-  }
-  .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .summary-box { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
-  .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 16px; border-top: 1px solid #e2e8f0; padding-top: 12px; }
-  .section { display: none; }
-  .section.active { display: block; }
-  .pill-tag { font-size: 10px; background: #dc2626; color: #fff; padding: 1px 5px; border-radius: 4px; margin-left: 4px; vertical-align: middle; }
-  @media print {
-    .topbar, .status-bar, .toolbar, .no-print { display: none !important; }
-    body { background: #fff; }
-    .container { max-width: 100%; margin: 0; padding: 0; }
-    .card { box-shadow: none; }
-    th, td { font-size: 11px; padding: 5px; }
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>QUIZMAS 2 • IL RITORNO (Edizione 25 Dicembre)</title>
+  <style>
+    /* =====================================================================
+       QUIZMAS 2 • PALETTE & DESIGN TOKENS (fedeli allo screenshot)
+       ===================================================================== */
+    :root {
+      --bg-base: #0b1120;
+      --bg-glow: #0f172a;
+      --card: #121c33;
+      --card-elev: #16223d;
+      --card-dark: #0d1526;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-amber: rgba(245, 158, 11, 0.45);
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --amber-dark: #d97706;
+      --blue: #3b82f6;
+      --blue-dark: #2563eb;
+      --green: #10b981;
+      --green-dark: #059669;
+      --red: #ef4444;
+      --red-dark: #dc2626;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius: 16px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 18% 0%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
+        radial-gradient(ellipse at 85% 0%, rgba(59, 130, 246, 0.08) 0%, transparent 42%),
+        radial-gradient(ellipse at 50% 100%, rgba(16, 185, 129, 0.05) 0%, transparent 50%),
+        linear-gradient(180deg, var(--bg-base) 0%, var(--bg-glow) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    button, input, select { font-family: inherit; color: inherit; }
+    button {
+      cursor: pointer;
+      border: none;
+      transition: transform 0.1s ease, filter 0.15s ease, background-color 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* =====================================================================
+       CONTENITORE PRINCIPALE REGIA (compatto verticale come lo screenshot)
+       ===================================================================== */
+    .regia-container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 12px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* HEADER */
+    .regia-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #fff;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 9px; }
+    .btn-xs { padding: 5px 8px; font-size: 0.74rem; border-radius: 8px; }
+    .btn-amber { background: var(--amber); color: #0b1120; border-color: var(--amber-light); }
+    .btn-blue { background: var(--blue); color: #fff; border-color: rgba(255,255,255,0.2); }
+    .btn-green { background: var(--green); color: #052e16; border-color: rgba(255,255,255,0.18); }
+    .btn-red { background: var(--red); color: #fff; border-color: rgba(255,255,255,0.18); }
+    .btn-dark { background: var(--card-elev); color: var(--text); border-color: var(--border); }
+    .btn-outline { background: rgba(15, 23, 42, 0.7); color: var(--text); border-color: var(--border); }
+    .btn-icon { width: 34px; height: 30px; padding: 0; font-size: 0.92rem; }
+
+    /* FALLBACK BANNER POPUP */
+    .popup-banner {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid var(--border-amber);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .popup-banner-title { font-size: 0.85rem; font-weight: 800; color: var(--amber-light); }
+    .popup-banner-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* SCOREBOARD CARD */
+    .scoreboard-card {
+      background: var(--card);
+      border: 1px solid var(--border-amber);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    }
+    .team-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-dark);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 8px;
+    }
+    .emoji-select {
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 4px;
+      font-size: 1rem;
+      outline: none;
+      width: 50px;
+      flex-shrink: 0;
+    }
+    .team-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #fff;
+      outline: none;
+    }
+    .team-input:focus { border-color: var(--border-amber); background: rgba(255,255,255,0.03); }
+    .team-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .trophy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--amber);
+      color: #0b1120;
+      font-weight: 900;
+      font-size: 0.85rem;
+      padding: 5px 10px;
+      border-radius: 9px;
+      min-width: 48px;
+      justify-content: center;
+    }
+    .score-divider {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 2px 0;
+    }
+    .score-divider-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      width: 100%;
+      text-align: center;
+    }
+
+    /* NAVIGATION PILLS */
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .pill-tab {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: var(--card-elev);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+    .pill-tab.active {
+      background: var(--amber);
+      color: #0b1120;
+      border-color: var(--amber-light);
+    }
+
+    /* MAIN CARD */
+    .main-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+    }
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber-light);
+    }
+    .card-title {
+      margin: 4px 0 0;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.15;
+    }
+    .card-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .msg-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .input {
+      width: 100%;
+      background: var(--card-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      color: #fff;
+      outline: none;
+    }
+    .input:focus { border-color: var(--amber); }
+
+    /* GAME LIST ROWS (TABELLONE) */
+    .game-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .game-row-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: #fff;
+    }
+    .game-row-btn:hover { border-color: var(--border-amber); }
+    .game-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .game-row-title { font-size: 0.9rem; font-weight: 800; }
+    .game-row-meta { font-size: 0.74rem; color: var(--text-muted); margin-top: 1px; }
+    .game-row-right { font-size: 0.82rem; font-weight: 900; color: var(--amber-light); flex-shrink: 0; }
+
+    /* SPOILER BOX (solo Regia) */
+    .spoiler-box {
+      background: rgba(16, 185, 129, 0.11);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      color: #d1fae5;
+      line-height: 1.45;
+    }
+    .spoiler-label {
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #34d399;
+      margin-bottom: 4px;
+    }
+    .spoiler-hidden {
+      filter: blur(6px);
+      user-select: none;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 560px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .control-section {
+      background: var(--card-dark);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--amber-light);
+    }
+
+    /* ASTA BOXES (Regia) */
+    .regia-box-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 560px) { .regia-box-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .regia-box {
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 8px;
+      text-align: center;
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .regia-box.opened { border-color: var(--amber); background: rgba(245, 158, 11, 0.12); }
+
+    /* =====================================================================
+       MAXISCHERMO TV (pulito, senza controlli, senza spoiler)
+       ===================================================================== */
+    .tv-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 22px 26px;
+      gap: 16px;
+      position: relative;
+    }
+    .tv-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--card);
+      border: 1px solid var(--border-amber);
+      border-radius: 18px;
+      padding: 14px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+    }
+    .tv-team {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .tv-team-emoji { font-size: 2.2rem; line-height: 1; }
+    .tv-team-name { font-size: clamp(1rem, 2.2vw, 1.55rem); font-weight: 900; color: #fff; }
+    .tv-team-trophy {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--amber);
+      color: #0b1120;
+      font-weight: 900;
+      font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+      padding: 6px 14px;
+      border-radius: 12px;
+    }
+    .tv-center-brand { text-align: center; }
+    .tv-center-title { font-size: clamp(1.05rem, 2vw, 1.4rem); font-weight: 900; color: var(--amber-light); letter-spacing: 0.04em; }
+    .tv-center-sub { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    .tv-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: clamp(20px, 4vw, 48px);
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
+    }
+    .tv-game-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid var(--border-amber);
+      color: var(--amber-light);
+      font-size: 0.8rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .tv-heading {
+      margin: 0;
+      font-size: clamp(1.8rem, 4.5vw, 3.4rem);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.1;
+    }
+    .tv-sub {
+      margin: 10px auto 0;
+      max-width: 780px;
+      font-size: clamp(1rem, 2.2vw, 1.45rem);
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .tv-answer-box {
+      margin-top: 20px;
+      padding: 14px 28px;
+      border-radius: 16px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px solid var(--green);
+      color: #d1fae5;
+      font-size: clamp(1.3rem, 3.2vw, 2.4rem);
+      font-weight: 900;
+    }
+    .tv-answer-box.wrong {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--red);
+      color: #fee2e2;
+    }
+
+    .tv-ticker {
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 18px;
+      text-align: center;
+      font-size: clamp(0.9rem, 1.6vw, 1.15rem);
+      font-weight: 700;
+      color: var(--amber-light);
+    }
+
+    .tv-back-btn {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.72);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      opacity: 0.45;
+      z-index: 40;
+    }
+    .tv-back-btn:hover { opacity: 1; }
+
+    /* TV Equalizer (Sarabanda) */
+    .tv-eq {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 8px;
+      height: 110px;
+      margin: 22px 0;
+    }
+    .tv-eq-bar {
+      width: 14px;
+      height: 96px;
+      border-radius: 999px;
+      background: linear-gradient(to top, var(--amber-dark), var(--amber-light), #fff);
+      transform-origin: bottom;
+      transform: scaleY(0.18);
+    }
+    .tv-eq.playing .tv-eq-bar {
+      animation: eqAnim var(--d, 0.45s) infinite ease-in-out alternate;
+    }
+    @keyframes eqAnim {
+      from { transform: scaleY(0.15); }
+      to { transform: scaleY(1); }
+    }
+
+    /* TV Clues (Indovina Chi) */
+    .tv-clues {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+      text-align: left;
+    }
+    .tv-clue-item {
+      background: var(--card-elev);
+      border: 1px solid var(--border-amber);
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      font-weight: 700;
+    }
+
+    /* TV Chain (Reazione a Catena) */
+    .tv-chain {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 960px;
+      margin: 24px 0 8px;
+    }
+    @media (max-width: 700px) { .tv-chain { grid-template-columns: 1fr; } }
+    .tv-chain-slot {
+      padding: 18px 8px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--card-dark);
+      font-size: clamp(0.95rem, 1.9vw, 1.35rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+    .tv-chain-slot.open {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--amber-light);
+    }
+
+    /* TV Timer */
+    .tv-timer {
+      font-size: clamp(3.2rem, 8vw, 6rem);
+      font-weight: 900;
+      color: var(--amber-light);
+      line-height: 1;
+      margin: 14px 0;
+    }
+    .tv-timer.urgent {
+      color: var(--red);
+      animation: pulseUrg 0.55s infinite alternate;
+    }
+    @keyframes pulseUrg {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    /* TV Zoom */
+    .tv-zoom-frame {
+      width: min(360px, 85vw);
+      height: min(300px, 60vw);
+      margin: 16px auto;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 3px solid var(--amber);
+      background: var(--card-dark);
+      position: relative;
+    }
+    .tv-zoom-tag {
+      position: absolute;
+      top: 10px; left: 10px; z-index: 2;
+      background: rgba(11, 17, 32, 0.85);
+      border: 1px solid var(--amber);
+      color: var(--amber-light);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+    .tv-zoom-inner {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s ease-out;
+    }
+
+    /* TV Asta Grid */
+    .tv-asta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      width: 100%;
+      max-width: 900px;
+      margin-top: 20px;
+    }
+    @media (max-width: 680px) { .tv-asta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .tv-asta-box {
+      background: var(--card-elev);
+      border: 2px solid var(--border-amber);
+      border-radius: 16px;
+      padding: 20px 12px;
+      text-align: center;
+    }
+    .tv-asta-box.opened {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.16);
+    }
+
+    /* TV Game Summary Grid */
+    .tv-overview {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 920px;
+      margin-top: 22px;
+    }
+    .tv-ov-item {
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    /* CONFETTI */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 60;
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -16px;
+      width: 10px;
+      height: 16px;
+      border-radius: 2px;
+      animation: fallConf linear infinite;
+    }
+    @keyframes fallConf {
+      0% { transform: translateY(-20px) rotate(0deg); }
+      100% { transform: translateY(105vh) rotate(720deg); }
+    }
+
+    /* TOAST */
+    #toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: var(--amber);
+      color: #0b1120;
+      font-weight: 900;
+      font-size: 0.84rem;
+      padding: 9px 18px;
+      border-radius: 999px;
+      z-index: 9999;
+      pointer-events: none;
+      transition: transform 0.25s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
 </head>
 <body>
+  <div id="toast" role="status"></div>
+  <div id="app"></div>
 
-<div class="topbar">
-  <h1>📋 Gestione Turni Reparto</h1>
-  <div class="tabs">
-    <button class="tab-btn active" id="tab-cal" onclick="switchTab('cal')">📅 Calendario</button>
-    <button class="tab-btn" id="tab-search" onclick="switchTab('search')">🔍 Ricerca &amp; Festivi</button>
-    <button class="tab-btn" id="tab-staff" onclick="switchTab('staff')">👥 Personale</button>
-    <button class="install-btn" id="btnInstallApp" onclick="installPWA()">📲 Installa App</button>
-  </div>
-</div>
+  <script>
+  (() => {
+    'use strict';
 
-<div class="status-bar" id="statusBar">App pronta (modalità offline attiva). Clicca su una casella per inserire turno o pausa.</div>
+    /* =====================================================================
+       1. CONFIGURAZIONE, SINCRONIZZAZIONE LOCALE E URL TV
+       ===================================================================== */
+    const STORAGE_KEY = 'quizmas2_state_v1';
+    const CHANNEL_NAME = 'quizmas2_sync_v1';
 
-<div class="container">
-  <!-- SEZIONE CALENDARIO -->
-  <div id="sec-cal" class="section active">
-    <div class="toolbar">
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <button class="btn" onclick="changeWeek(-7)">◀ Prec.</button>
-        <strong id="weekTitle" style="font-size:15px; padding:0 6px;"></strong>
-        <button class="btn" onclick="changeWeek(7)">Succ. ▶</button>
-        <button class="btn" onclick="goToday()">Oggi</button>
-      </div>
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <label style="display:inline-flex; align-items:center; gap:5px; font-size:13px; font-weight:600; cursor:pointer; background:#f8fafc; padding:6px 10px; border-radius:6px; border:1px solid #cbd5e1;">
-          <input type="checkbox" id="chkSaturday" onchange="toggleSaturday()"> Includi Sabato
-        </label>
-        <button class="btn btn-primary" onclick="openBulkModal()">⚡ Assegna Settimana</button>
-        <button class="btn" onclick="copyPrevWeek()">📋 Copia Prec.</button>
-        <button class="btn btn-success" onclick="exportJPEG()">🖼️ JPEG</button>
-        <button class="btn btn-amber" onclick="exportPDF()">📄 PDF</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div style="padding:10px 16px; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12px;">
-        <span>💡 Clicca sull'intestazione di un giorno per segnarlo/toglierlo come <strong>Festivo</strong>. La pausa è sempre esclusa dal conteggio ore.</span>
-        <span id="deptTotalBadge" style="font-weight:700; color:#1e40af;"></span>
-      </div>
-      <div class="table-wrap" id="captureArea">
-        <div id="printHeader" style="display:none; padding:10px 14px; background:#1e293b; color:#fff; font-weight:700; font-size:15px;"></div>
-        <table id="scheduleTable">
-          <thead id="scheduleHead"></thead>
-          <tbody id="scheduleBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- SEZIONE RICERCA & FESTIVI -->
-  <div id="sec-search" class="section">
-    <div class="toolbar">
-      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; width:100%;">
-        <div style="flex:1; min-width:200px;">
-          <input type="text" id="searchNameInput" placeholder="Cerca collega per nome (anche archiviati)..." oninput="renderSearch()">
-        </div>
-        <div>
-          <select id="searchEmpSelect" onchange="syncSearchSelect()">
-            <option value="">-- Tutti i colleghi (Attivi + Archivio) --</option>
-          </select>
-        </div>
-        <label style="display:inline-flex; align-items:center; gap:6px; font-weight:600; cursor:pointer;">
-          <input type="checkbox" id="chkOnlyHolidays" checked onchange="renderSearch()"> Solo turni lavorati nelle Feste / Domeniche
-        </label>
-        <button class="btn btn-primary" onclick="renderSearch()">Aggiorna</button>
-      </div>
-    </div>
-    <div class="card" style="padding:16px;">
-      <div id="searchSummary" style="margin-bottom:12px; font-weight:700; color:#1e293b;"></div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Data</th>
-              <th>Giorno</th>
-              <th>Collega</th>
-              <th>Stato / Turno</th>
-              <th>Orario &amp; Pausa</th>
-              <th>Ore Lavorate</th>
-              <th>Festività</th>
-            </tr>
-          </thead>
-          <tbody id="searchBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- SEZIONE PERSONALE & ARCHIVIO -->
-  <div id="sec-staff" class="section">
-    <div class="toolbar">
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; width:100%;">
-        <input type="text" id="newEmpName" placeholder="Nome e Cognome nuovo collega..." style="max-width:280px;">
-        <input type="text" id="newEmpRole" placeholder="Mansione / Ruolo (opzionale)" style="max-width:220px;">
-        <button class="btn btn-primary" onclick="addEmployee()">➕ Aggiungi Collega</button>
-      </div>
-    </div>
-    <div class="card" style="padding:16px;">
-      <p style="margin-top:0; color:#475569; font-size:13px;">
-        Rimuovendo un collega dal reparto non verrà più mostrato nelle settimane future, ma <strong>tutto il suo storico turni e festivi rimarrà sempre consultabile</strong> nella scheda Ricerca.
-      </p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Collega</th>
-              <th>Mansione</th>
-              <th>Stato Reparto</th>
-              <th>Turni Registrati</th>
-              <th>Azioni</th>
-            </tr>
-          </thead>
-          <tbody id="staffBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- MODALE SINGOLO TURNO -->
-<div class="modal-backdrop" id="shiftModal">
-  <div class="modal">
-    <h2 id="modalTitle">Modifica Turno</h2>
-    <div class="form-group">
-      <label>Tipologia Giornata</label>
-      <select id="mType" onchange="toggleShiftFields()">
-        <option value="work">Lavoro (Turno Ordinario / Festivo)</option>
-        <option value="ferie">Ferie</option>
-        <option value="malattia">Malattia</option>
-        <option value="104">Legge 104</option>
-        <option value="permesso">Permesso Giornaliero</option>
-        <option value="riposo">Riposo</option>
-      </select>
-    </div>
-
-    <div id="workFields">
-      <div class="preset-bar">
-        <button type="button" class="btn" onclick="applyPreset('06:00','14:00','','')">Mattina (06-14)</button>
-        <button type="button" class="btn" onclick="applyPreset('14:00','22:00','','')">Pomeriggio (14-22)</button>
-        <button type="button" class="btn" onclick="applyPreset('08:00','17:00','12:30','13:30')">Spezzato (08-17)</button>
-        <button type="button" class="btn" onclick="applyPreset('22:00','06:00','','')">Notte (22-06)</button>
-      </div>
-      <div class="form-row form-group">
-        <div>
-          <label>Ingresso</label>
-          <input type="time" id="mStart" value="08:00" oninput="updateLiveCalc()">
-        </div>
-        <div>
-          <label>Uscita</label>
-          <input type="time" id="mEnd" value="16:00" oninput="updateLiveCalc()">
-        </div>
-      </div>
-      <div class="form-row form-group">
-        <div>
-          <label>Inizio Pausa (esclusa dalle ore)</label>
-          <input type="time" id="mBreakStart" oninput="updateLiveCalc()">
-        </div>
-        <div>
-          <label>Fine Pausa <button type="button" style="float:right; font-size:11px; cursor:pointer;" onclick="clearBreak('m')">Azzera</button></label>
-          <input type="time" id="mBreakEnd" oninput="updateLiveCalc()">
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Eventuali Ore di Permesso dentro il turno (sottratte dal totale)</label>
-        <input type="number" id="mPermHours" min="0" max="12" step="0.5" value="0" oninput="updateLiveCalc()">
-      </div>
-    </div>
-
-    <div class="form-group">
-      <label>Note (opzionale)</label>
-      <input type="text" id="mNote" placeholder="Es. Copertura reparto, straordinario...">
-    </div>
-
-    <div class="summary-box" id="liveCalcBox">Ore lavorate nette: 8.00 h</div>
-
-    <div class="modal-actions">
-      <button type="button" class="btn btn-danger" onclick="deleteShift()">Svuota</button>
-      <button type="button" class="btn" onclick="closeModal('shiftModal')">Annulla</button>
-      <button type="button" class="btn btn-primary" onclick="saveShift('none')">Salva</button>
-      <button type="button" class="btn btn-success" onclick="saveShift('jpeg')">Salva + JPEG</button>
-      <button type="button" class="btn btn-amber" onclick="saveShift('pdf')">Salva + PDF</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODALE ASSEGNA SETTIMANA -->
-<div class="modal-backdrop" id="bulkModal">
-  <div class="modal">
-    <h2>⚡ Assegna Turno Settimanale</h2>
-    <div class="form-group">
-      <label>Collega</label>
-      <select id="bEmp"></select>
-    </div>
-    <div class="form-group">
-      <label>Giorni da compilare</label>
-      <select id="bDays">
-        <option value="weekdays">Dal Lunedì al Venerdì</option>
-        <option value="all">Tutti i giorni visibili in tabella</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label>Tipologia</label>
-      <select id="bType" onchange="toggleBulkFields()">
-        <option value="work">Lavoro</option>
-        <option value="ferie">Ferie</option>
-        <option value="malattia">Malattia</option>
-        <option value="104">Legge 104</option>
-        <option value="riposo">Riposo</option>
-      </select>
-    </div>
-    <div id="bulkWorkFields">
-      <div class="form-row form-group">
-        <div>
-          <label>Ingresso</label>
-          <input type="time" id="bStart" value="08:00">
-        </div>
-        <div>
-          <label>Uscita</label>
-          <input type="time" id="bEnd" value="17:00">
-        </div>
-      </div>
-      <div class="form-row form-group">
-        <div>
-          <label>Inizio Pausa (esclusa)</label>
-          <input type="time" id="bBreakStart" value="12:30">
-        </div>
-        <div>
-          <label>Fine Pausa <button type="button" style="float:right; font-size:11px; cursor:pointer;" onclick="clearBreak('b')">Azzera</button></label>
-          <input type="time" id="bBreakEnd" value="13:30">
-        </div>
-      </div>
-    </div>
-    <div class="modal-actions">
-      <button type="button" class="btn" onclick="closeModal('bulkModal')">Annulla</button>
-      <button type="button" class="btn btn-primary" onclick="saveBulk()">Applica alla Settimana</button>
-    </div>
-  </div>
-</div>
-
-<script>
-// Registrazione Service Worker per funzionamento offline e installazione PWA
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js')
-      .then(() => setStatus('App pronta e disponibile anche offline!'))
-      .catch(() => {});
-  });
-}
-
-let deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  const btn = document.getElementById('btnInstallApp');
-  if (btn) btn.style.display = 'inline-block';
-});
-
-function installPWA() {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  deferredPrompt.userChoice.then(() => {
-    deferredPrompt = null;
-    document.getElementById('btnInstallApp').style.display = 'none';
-  });
-}
-
-const STORAGE_KEY = 'turni_reparto_pwa_v1';
-let memoryFallback = null;
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (e) {}
-  if (memoryFallback) return memoryFallback;
-  return {
-    showSaturday: false,
-    employees: [
-      { id: 'e1', name: 'Marco Rossi', role: 'Capo Turno', active: true },
-      { id: 'e2', name: 'Luca Bianchi', role: 'Operatore', active: true },
-      { id: 'e3', name: 'Giulia Verdi', role: 'Operatrice', active: true }
-    ],
-    shifts: {},
-    customHolidays: {}
-  };
-}
-
-let state = loadState();
-
-function saveState(msg) {
-  memoryFallback = state;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {}
-  if (msg) setStatus(msg);
-}
-
-function setStatus(text) {
-  const bar = document.getElementById('statusBar');
-  if (bar) bar.textContent = '✅ ' + text;
-}
-
-function getMonday(d) {
-  const date = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const day = date.getDay();
-  const diff = date.getDate() - day + (day === 0 ? -6 : 1);
-  return new Date(date.setDate(diff));
-}
-
-let currentMonday = getMonday(new Date());
-
-function toISO(d) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-function addDays(d, n) {
-  const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  copy.setDate(copy.getDate() + n);
-  return copy;
-}
-
-function getEasterDate(year) {
-  const f = Math.floor,
-    G = year % 19,
-    C = f(year / 100),
-    H = (C - f(C / 4) - f((8 * C + 13) / 25) + 19 * G + 15) % 30,
-    I = H - f(H / 28) * (1 - f(29 / (H + 1)) * f((21 - G) / 11)),
-    J = (year + f(year / 4) + I + 2 - C + f(C / 4)) % 7,
-    L = I - J,
-    month = 3 + f((L + 40) / 44),
-    day = L + 28 - 31 * f(month / 4);
-  return new Date(year, month - 1, day);
-}
-
-function getHolidayName(dateObj) {
-  const iso = toISO(dateObj);
-  if (state.customHolidays && state.customHolidays[iso]) {
-    return state.customHolidays[iso];
-  }
-  const m = dateObj.getMonth() + 1;
-  const d = dateObj.getDate();
-  const fixed = {
-    '1-1': 'Capodanno',
-    '1-6': 'Epifania',
-    '4-25': 'Festa della Liberazione',
-    '5-1': 'Festa dei Lavoratori',
-    '6-2': 'Festa della Repubblica',
-    '8-15': 'Ferragosto',
-    '11-1': 'Tutti i Santi',
-    '12-8': 'Immacolata Concezione',
-    '12-25': 'Natale',
-    '12-26': 'Santo Stefano'
-  };
-  if (fixed[`${m}-${d}`]) return fixed[`${m}-${d}`];
-
-  const easter = getEasterDate(dateObj.getFullYear());
-  const easterMon = addDays(easter, 1);
-  if (toISO(easter) === iso) return 'Pasqua';
-  if (toISO(easterMon) === iso) return 'Pasquetta';
-
-  if (dateObj.getDay() === 0) return 'Domenica';
-  return null;
-}
-
-function timeToMinutes(t) {
-  if (!t || !t.includes(':')) return null;
-  const [h, m] = t.split(':').map(Number);
-  return h * 60 + m;
-}
-
-function diffMinutes(startStr, endStr) {
-  const s = timeToMinutes(startStr);
-  const e = timeToMinutes(endStr);
-  if (s === null || e === null) return 0;
-  let diff = e - s;
-  if (diff < 0) diff += 24 * 60;
-  return diff;
-}
-
-function calcNetHours(shift) {
-  if (!shift || shift.type !== 'work') return 0;
-  const grossMins = diffMinutes(shift.start, shift.end);
-  const breakMins = (shift.breakStart && shift.breakEnd) ? diffMinutes(shift.breakStart, shift.breakEnd) : 0;
-  const permMins = (parseFloat(shift.permHours) || 0) * 60;
-  const netMins = Math.max(0, grossMins - breakMins - permMins);
-  return Math.round((netMins / 60) * 100) / 100;
-}
-
-function formatHours(h) {
-  return h.toFixed(2).replace('.00', '') + ' h';
-}
-
-function getVisibleDays() {
-  const offsets = state.showSaturday ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4, 6];
-  return offsets.map(off => addDays(currentMonday, off));
-}
-
-function renderCalendar() {
-  document.getElementById('chkSaturday').checked = !!state.showSaturday;
-  const days = getVisibleDays();
-  const first = days[0];
-  const last = days[days.length - 1];
-  const opts = { day: '2-digit', month: 'short', year: 'numeric' };
-  const titleText = `Settimana: ${first.toLocaleDateString('it-IT', opts)} – ${last.toLocaleDateString('it-IT', opts)}`;
-  document.getElementById('weekTitle').textContent = titleText;
-  document.getElementById('printHeader').textContent = 'TURNI REPARTO — ' + titleText;
-
-  const dayNames = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
-  let headHtml = '<tr><th style="text-align:left; min-width:170px;">Collega</th>';
-  days.forEach(d => {
-    const iso = toISO(d);
-    const hol = getHolidayName(d);
-    const label = `${dayNames[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
-    headHtml += `<th class="${hol ? 'holiday-col' : ''}" style="cursor:pointer;" title="Clicca per attivare/disattivare Festivo" onclick="toggleCustomHoliday('${iso}')">
-      ${label} ${hol ? `<div style="font-size:10px; color:#dc2626;">★ ${hol}</div>` : ''}
-    </th>`;
-  });
-  headHtml += '<th style="min-width:95px;">Ore Settimana<br><span style="font-size:10px;font-weight:400;">(pause escluse)</span></th></tr>';
-  document.getElementById('scheduleHead').innerHTML = headHtml;
-
-  const activeEmps = state.employees.filter(e => e.active);
-  let bodyHtml = '';
-  let deptTotal = 0;
-
-  activeEmps.forEach(emp => {
-    let empHours = 0;
-    bodyHtml += `<tr><td class="emp-col">${emp.name}${emp.role ? `<div style="font-size:11px;color:#64748b;font-weight:400;">${emp.role}</div>` : ''}</td>`;
-    days.forEach(d => {
-      const iso = toISO(d);
-      const hol = getHolidayName(d);
-      const s = state.shifts[`${emp.id}_${iso}`];
-      let cellContent = '<span style="color:#cbd5e1; font-size:12px;">+ Aggiungi</span>';
-
-      if (s) {
-        if (s.type === 'work') {
-          const net = calcNetHours(s);
-          empHours += net;
-          const breakTxt = (s.breakStart && s.breakEnd) ? `☕ ${s.breakStart}-${s.breakEnd}` : 'No pausa';
-          const permTxt = (parseFloat(s.permHours) > 0) ? ` | Perm. -${s.permHours}h` : '';
-          cellContent = `
-            <span class="badge b-work">${s.start} - ${s.end}</span>
-            <div class="sub-info">${breakTxt}${permTxt}</div>
-            <div class="sub-info" style="font-weight:700; color:#0f172a;">Netto: ${formatHours(net)}</div>
-          `;
-        } else {
-          const map = {
-            ferie: ['Ferie', 'b-ferie'],
-            malattia: ['Malattia', 'b-malattia'],
-            '104': ['Legge 104', 'b-104'],
-            permesso: ['Permesso', 'b-permesso'],
-            riposo: ['Riposo', 'b-riposo']
-          };
-          const [lbl, cls] = map[s.type] || [s.type, 'b-riposo'];
-          cellContent = `<span class="badge ${cls}">${lbl}</span>`;
-        }
-        if (s.note) {
-          cellContent += `<div class="sub-info" style="font-style:italic;">${s.note}</div>`;
-        }
+    let tvUrl = '';
+    let tvUrlOk = false;
+    try {
+      const proto = String(window.location.protocol || '');
+      if (proto === 'http:' || proto === 'https:' || proto === 'file:') {
+        tvUrl = String(window.location.href || '').split('#')[0].split('?')[0] + '?mode=tv#tv';
+        tvUrlOk = true;
       }
+    } catch (e) { tvUrlOk = false; }
 
-      bodyHtml += `<td class="cell-shift ${hol ? 'holiday-cell' : ''}" onclick="openShiftModal('${emp.id}','${iso}')">${cellContent}</td>`;
-    });
-    deptTotal += empHours;
-    bodyHtml += `<td style="font-weight:700; background:#f8fafc; color:#1e40af;">${formatHours(empHours)}</td></tr>`;
-  });
+    let isTvParam = false;
+    try {
+      const s = String(window.location.search || '');
+      const h = String(window.location.hash || '');
+      if (s.indexOf('mode=tv') !== -1 || h === '#tv') isTvParam = true;
+    } catch (e) {}
 
-  if (activeEmps.length === 0) {
-    bodyHtml = `<tr><td colspan="${days.length + 2}" style="padding:20px; color:#64748b;">Nessun collega attivo. Vai nella scheda "Personale" per aggiungerne uno.</td></tr>`;
-  }
+    let bc = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') bc = new BroadcastChannel(CHANNEL_NAME);
+    } catch (e) { bc = null; }
 
-  document.getElementById('scheduleBody').innerHTML = bodyHtml;
-  document.getElementById('deptTotalBadge').textContent = `Totale Ore Lavorate Reparto: ${formatHours(deptTotal)}`;
-}
+    let viewMode = isTvParam ? 'tv' : 'regia';
+    let openedTvHere = false; // true solo se entrato con "Modalità TV Qui"
+    let showPopupFallback = false;
+    let tvWindowRef = null;
+    let audioCtx = null;
+    let melodyTimers = [];
+    let timerInterval = null;
+    let resetConfirm = false;
 
-function toggleSaturday() {
-  state.showSaturday = document.getElementById('chkSaturday').checked;
-  saveState(state.showSaturday ? 'Sabato mostrato in tabella.' : 'Sabato nascosto dalla tabella.');
-  renderCalendar();
-}
+    const EMOJIS = ['🎄', '🎅', '⛄', '🦌', '🎁', '⭐', '🍪', '❄️'];
 
-function changeWeek(daysOffset) {
-  currentMonday = addDays(currentMonday, daysOffset);
-  renderCalendar();
-  setStatus('Settimana aggiornata.');
-}
+    const GAMES = [
+      { id: 'sarabanda', num: '1️⃣', label: '1. SARABANDA NATALIZIO', title: 'Sarabanda Natalizio', info: '20 brani italiani e hit mondiali (1s → 3s → 5s)' },
+      { id: 'indovina',  num: '2️⃣', label: '2. INDOVINA CHI?',       title: 'Indovina Chi?',       info: '10 personaggi famosi con 5 indizi progressivi' },
+      { id: 'prezzo',    num: '3️⃣', label: '3. IL PREZZO GIUSTO',    title: 'Il Prezzo Giusto',    info: '8 regali di Natale da stimare in Euro' },
+      { id: 'catena',    num: '4️⃣', label: '4. REAZIONE A CATENA',   title: 'Reazione a Catena',   info: '8 catene da 5 parole collegate' },
+      { id: 'bufala',    num: '5️⃣', label: '5. VERO O BUFALA?',      title: 'Vero o Bufala?',      info: '12 curiosità natalizie con timer 15s' },
+      { id: 'zoom',      num: '6️⃣', label: '6. ZOOM MISTERIOSO',     title: 'Zoom Misterioso',     info: '8 illustrazioni SVG da riconoscere' },
+      { id: 'asta',      num: '7️⃣', label: '7. ASTA AL BUIO',        title: 'Asta al Buio',        info: '8 scatole regalo con bonus e imprevisti' }
+    ];
 
-function goToday() {
-  currentMonday = getMonday(new Date());
-  renderCalendar();
-  setStatus('Tornato alla settimana corrente.');
-}
-
-function toggleCustomHoliday(iso) {
-  if (state.customHolidays[iso]) {
-    delete state.customHolidays[iso];
-    saveState('Festività personalizzata rimossa.');
-  } else {
-    const name = prompt('Nome della festività per questa data (es. Santo Patrono):', 'Festivo Reparto');
-    if (name !== null && name.trim() !== '') {
-      state.customHolidays[iso] = name.trim();
-      saveState('Giorno contrassegnato come festivo: ' + name.trim());
-    }
-  }
-  renderCalendar();
-}
-
-function copyPrevWeek() {
-  const days = getVisibleDays();
-  const activeEmps = state.employees.filter(e => e.active);
-  let count = 0;
-  activeEmps.forEach(emp => {
-    days.forEach(d => {
-      const prevD = addDays(d, -7);
-      const prevKey = `${emp.id}_${toISO(prevD)}`;
-      const currKey = `${emp.id}_${toISO(d)}`;
-      if (state.shifts[prevKey]) {
-        state.shifts[currKey] = JSON.parse(JSON.stringify(state.shifts[prevKey]));
-        count++;
-      }
-    });
-  });
-  saveState(`Copiati ${count} turni dalla settimana precedente.`);
-  renderCalendar();
-}
-
-let editingEmpId = null;
-let editingDateIso = null;
-
-function openShiftModal(empId, dateIso) {
-  editingEmpId = empId;
-  editingDateIso = dateIso;
-  const emp = state.employees.find(e => e.id === empId);
-  const existing = state.shifts[`${empId}_${dateIso}`];
-
-  document.getElementById('modalTitle').textContent = `${emp ? emp.name : ''} — ${dateIso.split('-').reverse().join('/')}`;
-  document.getElementById('mType').value = existing ? existing.type : 'work';
-  document.getElementById('mStart').value = (existing && existing.start) ? existing.start : '08:00';
-  document.getElementById('mEnd').value = (existing && existing.end) ? existing.end : '16:00';
-  document.getElementById('mBreakStart').value = (existing && existing.breakStart) ? existing.breakStart : '';
-  document.getElementById('mBreakEnd').value = (existing && existing.breakEnd) ? existing.breakEnd : '';
-  document.getElementById('mPermHours').value = (existing && existing.permHours) ? existing.permHours : 0;
-  document.getElementById('mNote').value = (existing && existing.note) ? existing.note : '';
-
-  toggleShiftFields();
-  updateLiveCalc();
-  document.getElementById('shiftModal').classList.add('open');
-}
-
-function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
-}
-
-function toggleShiftFields() {
-  const type = document.getElementById('mType').value;
-  document.getElementById('workFields').style.display = (type === 'work') ? 'block' : 'none';
-  updateLiveCalc();
-}
-
-function applyPreset(s, e, bs, be) {
-  document.getElementById('mType').value = 'work';
-  document.getElementById('mStart').value = s;
-  document.getElementById('mEnd').value = e;
-  document.getElementById('mBreakStart').value = bs;
-  document.getElementById('mBreakEnd').value = be;
-  toggleShiftFields();
-  updateLiveCalc();
-}
-
-function clearBreak(prefix) {
-  document.getElementById(prefix + 'BreakStart').value = '';
-  document.getElementById(prefix + 'BreakEnd').value = '';
-  if (prefix === 'm') updateLiveCalc();
-}
-
-function updateLiveCalc() {
-  const type = document.getElementById('mType').value;
-  const box = document.getElementById('liveCalcBox');
-  if (type !== 'work') {
-    box.textContent = 'Giornata non lavorativa (0 ore conteggiate).';
-    return;
-  }
-  const start = document.getElementById('mStart').value;
-  const end = document.getElementById('mEnd').value;
-  const bStart = document.getElementById('mBreakStart').value;
-  const bEnd = document.getElementById('mBreakEnd').value;
-  const perm = parseFloat(document.getElementById('mPermHours').value) || 0;
-
-  const grossMins = diffMinutes(start, end);
-  const breakMins = (bStart && bEnd) ? diffMinutes(bStart, bEnd) : 0;
-  const net = calcNetHours({ type: 'work', start, end, breakStart: bStart, breakEnd: bEnd, permHours: perm });
-
-  box.textContent = `Presenza: ${(grossMins/60).toFixed(2)}h | Pausa esclusa: ${breakMins} min | Ore Lavorate Nette: ${formatHours(net)}`;
-}
-
-function saveShift(exportAfter) {
-  const key = `${editingEmpId}_${editingDateIso}`;
-  state.shifts[key] = {
-    type: document.getElementById('mType').value,
-    start: document.getElementById('mStart').value,
-    end: document.getElementById('mEnd').value,
-    breakStart: document.getElementById('mBreakStart').value,
-    breakEnd: document.getElementById('mBreakEnd').value,
-    permHours: parseFloat(document.getElementById('mPermHours').value) || 0,
-    note: document.getElementById('mNote').value.trim()
-  };
-  saveState('Turno salvato con successo.');
-  closeModal('shiftModal');
-  renderCalendar();
-
-  if (exportAfter === 'jpeg') setTimeout(exportJPEG, 150);
-  if (exportAfter === 'pdf') setTimeout(exportPDF, 150);
-}
-
-function deleteShift() {
-  const key = `${editingEmpId}_${editingDateIso}`;
-  delete state.shifts[key];
-  saveState('Casella svuotata.');
-  closeModal('shiftModal');
-  renderCalendar();
-}
-
-function openBulkModal() {
-  const sel = document.getElementById('bEmp');
-  sel.innerHTML = '';
-  state.employees.filter(e => e.active).forEach(emp => {
-    const opt = document.createElement('option');
-    opt.value = emp.id;
-    opt.textContent = emp.name;
-    sel.appendChild(opt);
-  });
-  toggleBulkFields();
-  document.getElementById('bulkModal').classList.add('open');
-}
-
-function toggleBulkFields() {
-  const t = document.getElementById('bType').value;
-  document.getElementById('bulkWorkFields').style.display = (t === 'work') ? 'block' : 'none';
-}
-
-function saveBulk() {
-  const empId = document.getElementById('bEmp').value;
-  if (!empId) return;
-  const mode = document.getElementById('bDays').value;
-  const type = document.getElementById('bType').value;
-  const days = getVisibleDays();
-
-  days.forEach(d => {
-    const dow = d.getDay();
-    if (mode === 'weekdays' && (dow === 0 || dow === 6)) return;
-    state.shifts[`${empId}_${toISO(d)}`] = {
-      type,
-      start: document.getElementById('bStart').value,
-      end: document.getElementById('bEnd').value,
-      breakStart: document.getElementById('bBreakStart').value,
-      breakEnd: document.getElementById('bBreakEnd').value,
-      permHours: 0,
-      note: ''
+    /* =====================================================================
+       2. DATI COMPLETI DEI 7 GIOCHI (100% IN ITALIANO)
+       ===================================================================== */
+    const N = {
+      C4:261.63, D4:293.66, Ds4:311.13, E4:329.63, F4:349.23, Fs4:369.99, G4:392.00, A4:440.00, As4:466.16, B4:493.88,
+      C5:523.25, D5:587.33, Ds5:622.25, E5:659.25, F5:698.46, Fs5:739.99, G5:783.99, A5:880.00, B5:987.77
     };
-  });
-  saveState('Turno settimanale applicato.');
-  closeModal('bulkModal');
-  renderCalendar();
-}
 
-function exportJPEG() {
-  setStatus('Generazione immagine JPEG in corso...');
-  const days = getVisibleDays();
-  const activeEmps = state.employees.filter(e => e.active);
-  const colW = 155;
-  const nameW = 190;
-  const totW = 110;
-  const width = nameW + days.length * colW + totW + 40;
-  const rowH = 68;
-  const headerH = 95;
-  const height = headerH + Math.max(1, activeEmps.length) * rowH + 50;
+    // 1. SARABANDA NATALIZIO — 20 brani (italiani celebri o inglesi ultra-famosi)
+    const SARABANDA_SONGS = [
+      { title: 'Tu scendi dalle stelle', artist: 'Tradizionale Italiano', m: [[N.G4,.28],[N.A4,.16],[N.G4,.26],[N.F4,.26],[N.E4,.34],[N.G4,.26],[N.C5,.34],[N.B4,.2],[N.A4,.2],[N.G4,.46]] },
+      { title: 'Jingle Bells', artist: 'Tradizionale', m: [[N.E5,.22],[N.E5,.22],[N.E5,.44],[N.E5,.22],[N.E5,.22],[N.E5,.44],[N.E5,.22],[N.G5,.22],[N.C5,.26],[N.D5,.16],[N.E5,.52]] },
+      { title: 'Last Christmas', artist: 'Wham!', m: [[N.Fs5,.3],[N.Fs5,.22],[N.E5,.32],[N.B4,.24],[N.Fs5,.22],[N.G5,.22],[N.Fs5,.22],[N.E5,.34],[N.D5,.24],[N.E5,.24],[N.Fs5,.42]] },
+      { title: 'Feliz Navidad', artist: 'José Feliciano', m: [[N.G4,.22],[N.C5,.22],[N.B4,.22],[N.C5,.22],[N.A4,.42],[N.A4,.22],[N.D5,.22],[N.C5,.22],[N.B4,.22],[N.G4,.44]] },
+      { title: 'Azzurro', artist: 'Adriano Celentano', m: [[N.C4,.22],[N.E4,.22],[N.G4,.26],[N.G4,.22],[N.A4,.24],[N.G4,.24],[N.F4,.22],[N.E4,.22],[N.D4,.36],[N.D4,.22],[N.G4,.24],[N.F4,.24],[N.E4,.42]] },
+      { title: 'Volare (Nel Blu Dipinto di Blu)', artist: 'Domenico Modugno', m: [[N.G4,.24],[N.G4,.2],[N.E5,.32],[N.D5,.2],[N.C5,.24],[N.B4,.2],[N.A4,.34],[N.F4,.2],[N.A4,.24],[N.D5,.38],[N.C5,.38]] },
+      { title: 'Gli Anni', artist: '883', m: [[N.C4,.24],[N.G4,.28],[N.F4,.2],[N.E4,.2],[N.D4,.3],[N.E4,.22],[N.F4,.26],[N.G4,.36],[N.E4,.22],[N.D4,.24],[N.C4,.45]] },
+      { title: 'Astro del Ciel', artist: 'Tradizionale', m: [[N.G4,.36],[N.A4,.18],[N.G4,.26],[N.E4,.56],[N.G4,.36],[N.A4,.18],[N.G4,.26],[N.E4,.56],[N.D5,.4],[N.D5,.26],[N.B4,.58]] },
+      { title: 'We Wish You a Merry Christmas', artist: 'Tradizionale Inglese', m: [[N.D4,.25],[N.G4,.25],[N.G4,.15],[N.A4,.15],[N.G4,.15],[N.Fs4,.15],[N.E4,.25],[N.E4,.25],[N.E4,.25],[N.A4,.25],[N.A4,.15],[N.B4,.15],[N.A4,.15],[N.G4,.15],[N.Fs4,.35]] },
+      { title: 'All I Want for Christmas Is You', artist: 'Mariah Carey', m: [[N.G4,.22],[N.B4,.22],[N.D5,.22],[N.Fs5,.22],[N.G5,.32],[N.Fs5,.22],[N.E5,.28],[N.D5,.4],[N.C5,.28],[N.E5,.32],[N.G5,.45]] },
+      { title: 'Sarà Perché Ti Amo', artist: 'Ricchi e Poveri', m: [[N.C5,.18],[N.B4,.18],[N.A4,.22],[N.G4,.22],[N.G4,.18],[N.A4,.18],[N.B4,.22],[N.C5,.34],[N.E5,.22],[N.D5,.22],[N.C5,.38]] },
+      { title: 'Ma il Cielo È Sempre Più Blu', artist: 'Rino Gaetano', m: [[N.G4,.2],[N.G4,.2],[N.A4,.2],[N.G4,.26],[N.E4,.2],[N.E4,.2],[N.F4,.2],[N.E4,.28],[N.D4,.2],[N.E4,.2],[N.G4,.38]] },
+      { title: 'Bella Ciao', artist: 'Tradizionale Popolare', m: [[N.E4,.18],[N.A4,.18],[N.B4,.18],[N.C5,.22],[N.A4,.42],[N.E4,.18],[N.A4,.18],[N.B4,.18],[N.C5,.22],[N.A4,.42],[N.E4,.18],[N.A4,.18],[N.B4,.18],[N.C5,.28],[N.B4,.22],[N.A4,.22],[N.C5,.3]] },
+      { title: 'Fatti Mandare dalla Mamma', artist: 'Gianni Morandi', m: [[N.G4,.18],[N.G4,.18],[N.G4,.18],[N.A4,.2],[N.B4,.22],[N.C5,.32],[N.A4,.2],[N.G4,.2],[N.F4,.22],[N.E4,.38]] },
+      { title: 'Gloria', artist: 'Umberto Tozzi', m: [[N.G4,.22],[N.G4,.22],[N.A4,.22],[N.B4,.26],[N.C5,.3],[N.D5,.22],[N.C5,.22],[N.B4,.22],[N.A4,.38]] },
+      { title: 'La Cura', artist: 'Franco Battiato', m: [[N.E4,.34],[N.G4,.28],[N.A4,.32],[N.G4,.26],[N.F4,.28],[N.E4,.36],[N.D4,.28],[N.E4,.48]] },
+      { title: 'Romagna Mia', artist: 'Secondo Casadei', m: [[N.G4,.24],[N.E4,.24],[N.C4,.24],[N.E4,.24],[N.G4,.36],[N.A4,.22],[N.G4,.22],[N.F4,.22],[N.E4,.38],[N.D4,.36]] },
+      { title: 'Happy Xmas (War Is Over)', artist: 'John Lennon', m: [[N.A4,.3],[N.G4,.2],[N.F4,.2],[N.G4,.3],[N.A4,.4],[N.C5,.2],[N.D5,.3],[N.E5,.4]] },
+      { title: 'We Will Rock You', artist: 'Queen', m: [[N.G4,.26],[N.Fs4,.26],[N.E4,.26],[N.D4,.26],[N.E4,.2],[N.E4,.2],[N.E4,.38],[N.G4,.22],[N.G4,.22],[N.A4,.42]] },
+      { title: 'L’Italiano', artist: 'Toto Cutugno', m: [[N.E4,.26],[N.E4,.2],[N.F4,.2],[N.G4,.32],[N.F4,.2],[N.E4,.2],[N.D4,.32],[N.C4,.22],[N.D4,.22],[N.E4,.42]] }
+    ];
 
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
+    // 2. INDOVINA CHI? — 10 personaggi x 5 indizi
+    const INDOVINA_DATA = [
+      { name: 'Babbo Natale', cat: 'Tradizione', clues: ['Consegna regali in tutto il mondo in una sola notte', 'Ama moltissimo latte e biscotti', 'Ha una folta barba bianca', 'Guida una slitta trainata dalle renne', 'Veste di rosso e vive al Polo Nord'] },
+      { name: 'Il Grinch', cat: 'Cinema', clues: ['Vive isolato in cima a una montagna', 'Il suo migliore amico è il cane Max', 'Odia i canti e le feste di Natale', 'È completamente ricoperto di pelo verde', 'Vuole rubare il Natale agli abitanti di Chinonsò'] },
+      { name: 'La Befana', cat: 'Tradizione Italiana', clues: ['Arriva dopo Capodanno', 'Vola nella notte con un sacco', 'Indossa un fazzoletto in testa e scarpe rotte', 'Lascia dolcetti oppure carbone', 'Si festeggia nella notte tra il 5 e il 6 gennaio'] },
+      { name: 'Totò', cat: 'Cinema Italiano', clues: ['Era soprannominato “il Principe della Risata”', 'Nacque a Napoli nel rione Sanità', 'È celebre per la bombetta e le sue smorfie', 'Scrisse la poesia “’A livella”', 'Il suo vero nome era Antonio De Curtis'] },
+      { name: 'Kevin McCallister', cat: 'Cinema', clues: ['È un bambino furbissimo di 8 anni', 'Adora la pizza al formaggio', 'La sua famiglia parte in vacanza senza di lui', 'Costruisce trappole per due ladri goffi', 'Protagonista di “Mamma, ho perso l’aereo”'] },
+      { name: 'Vasco Rossi', cat: 'Musica Italiana', clues: ['È nato a Zocca, in provincia di Modena', 'I suoi fan lo chiamano il Komandante', 'Ha scritto “Albachiara” e “Vita spericolata”', 'Ha fatto un concerto record a Modena Park', 'È la voce di “Siamo solo noi”'] },
+      { name: 'Olaf', cat: 'Animazione', clues: ['Ha una passione per il caldo e l’estate', 'Si smonta e rimonta facilmente', 'È nato grazie a una regina del ghiaccio', 'Ha una carota al posto del naso', 'È il pupazzo di neve di “Frozen”'] },
+      { name: 'Ebenezer Scrooge', cat: 'Letteratura', clues: ['È un uomo anziano ricco e molto avaro', 'Risponde sempre “Bah, fandonie!”', 'Riceve la visita di tre spiriti nella notte', 'Alla fine diventa generoso e buono', 'È il protagonista di “Canto di Natale” di Dickens'] },
+      { name: 'Sofia Loren', cat: 'Cinema Italiano', clues: ['È cresciuta a Pozzuoli, vicino Napoli', 'Ha recitato in tanti film con Marcello Mastroianni', 'Ha vinto due premi Oscar', 'È un’icona mondiale di eleganza italiana', 'Ha recitato in “La ciociara”'] },
+      { name: 'Rudolph', cat: 'Tradizione', clues: ['Da piccolo veniva escluso dai compagni', 'È utilissimo quando c’è nebbia fitta', 'Vola davanti a tutta la squadra', 'È la renna più famosa di Babbo Natale', 'Ha un naso rosso che brilla al buio'] }
+    ];
 
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, width, height);
-
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(20, 15, width - 40, 42);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 17px sans-serif';
-  ctx.fillText('TURNI REPARTO — ' + document.getElementById('weekTitle').textContent, 34, 42);
-
-  const yHead = 62;
-  ctx.fillStyle = '#f1f5f9';
-  ctx.fillRect(20, yHead, width - 40, 32);
-  ctx.strokeStyle = '#cbd5e1';
-  ctx.strokeRect(20, yHead, width - 40, 32);
-
-  ctx.fillStyle = '#0f172a';
-  ctx.font = 'bold 13px sans-serif';
-  ctx.fillText('Collega', 30, yHead + 21);
-
-  const dayNames = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
-  days.forEach((d, idx) => {
-    const x = 20 + nameW + idx * colW;
-    const hol = getHolidayName(d);
-    if (hol) {
-      ctx.fillStyle = '#fee2e2';
-      ctx.fillRect(x, yHead, colW, 32);
-    }
-    ctx.strokeRect(x, yHead, colW, 32);
-    ctx.fillStyle = hol ? '#b91c1c' : '#0f172a';
-    const lbl = `${dayNames[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
-    ctx.fillText(lbl + (hol ? ' ★' : ''), x + 10, yHead + 21);
-  });
-
-  const xTot = 20 + nameW + days.length * colW;
-  ctx.strokeRect(xTot, yHead, totW, 32);
-  ctx.fillStyle = '#0f172a';
-  ctx.fillText('Ore Nette', xTot + 14, yHead + 21);
-
-  activeEmps.forEach((emp, rIdx) => {
-    const y = headerH + rIdx * rowH;
-    let empHours = 0;
-
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(20, y, nameW, rowH);
-    ctx.strokeRect(20, y, nameW, rowH);
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(emp.name, 30, y + 30);
-    if (emp.role) {
-      ctx.fillStyle = '#64748b';
-      ctx.font = '11px sans-serif';
-      ctx.fillText(emp.role, 30, y + 48);
+    // Helper SVG puliti
+    function miniSvg(bg, content) {
+      return `<svg viewBox="0 0 200 130" style="width:100%;height:100%;display:block"><rect width="200" height="130" rx="14" fill="${bg}"/>${content}</svg>`;
     }
 
-    days.forEach((d, cIdx) => {
-      const x = 20 + nameW + cIdx * colW;
-      const iso = toISO(d);
-      const s = state.shifts[`${emp.id}_${iso}`];
-      ctx.fillStyle = getHolidayName(d) ? '#fffafb' : '#ffffff';
-      ctx.fillRect(x, y, colW, rowH);
-      ctx.strokeRect(x, y, colW, rowH);
+    // 3. IL PREZZO GIUSTO — 8 oggetti reali in Euro
+    const PREZZO_ITEMS = [
+      { name: 'Panettone Artigianale al Pistacchio 1kg', desc: 'Con crema di Bronte e incarto regalo', price: 39, svg: miniSvg('#16223d', '<ellipse cx="100" cy="94" rx="52" ry="12" fill="#d97706"/><path d="M58 92 C56 42 78 28 100 28 C122 28 144 42 142 92 Z" fill="#b45309"/><circle cx="84" cy="52" r="5" fill="#86efac"/><circle cx="116" cy="50" r="5" fill="#86efac"/><circle cx="100" cy="62" r="6" fill="#4ade80"/>') },
+      { name: 'Macchina Caffè Espresso Casa', desc: 'Acciaio inox con lancia vapore', price: 189, svg: miniSvg('#0f172a', '<rect x="54" y="22" width="92" height="82" rx="10" fill="#cbd5e1"/><rect x="66" y="34" width="68" height="20" rx="4" fill="#334155"/><rect x="86" y="68" width="28" height="24" rx="4" fill="#fff"/><path d="M114 74 H124 V86 H114" fill="none" stroke="#fff" stroke-width="4"/>') },
+      { name: 'Cesto Regalo Gourmet Natalizio', desc: 'Spumante, dolci tipici, salumi e miele', price: 89, svg: miniSvg('#16223d', '<path d="M44 68 H156 L142 108 H58 Z" fill="#b45309"/><rect x="64" y="30" width="18" height="38" rx="4" fill="#10b981"/><rect x="94" y="40" width="26" height="28" rx="4" fill="#ef4444"/><rect x="126" y="46" width="18" height="22" rx="3" fill="#fbbf24"/>') },
+      { name: 'Friggitrice ad Aria XL 6.2L', desc: 'Display digitale con 8 programmi', price: 119, svg: miniSvg('#0f172a', '<rect x="62" y="18" width="76" height="92" rx="16" fill="#475569"/><rect x="74" y="30" width="52" height="22" rx="6" fill="#0b1120"/><rect x="72" y="66" width="56" height="34" rx="6" fill="#1e293b"/><rect x="90" y="78" width="20" height="6" rx="3" fill="#f59e0b"/>') },
+      { name: 'Spumante Franciacorta Brut 750ml', desc: 'Metodo classico italiano per il brindisi', price: 34, svg: miniSvg('#16223d', '<rect x="92" y="14" width="16" height="24" rx="4" fill="#fbbf24"/><path d="M82 48 L92 38 H108 L118 48 V110 H82 Z" fill="#047857"/><rect x="82" y="68" width="36" height="24" fill="#f8fafc"/>') },
+      { name: 'Cuffie Wireless Noise Cancelling', desc: '40 ore di batteria e custodia rigida', price: 249, svg: miniSvg('#0f172a', '<path d="M62 78 A38 38 0 0 1 138 78" fill="none" stroke="#e2e8f0" stroke-width="10"/><rect x="52" y="70" width="22" height="36" rx="10" fill="#f59e0b"/><rect x="126" y="70" width="22" height="36" rx="10" fill="#f59e0b"/>') },
+      { name: 'Tombola Napoletana in Legno', desc: 'Con tabellone e sacchetto di pedine', price: 42, svg: miniSvg('#16223d', '<rect x="42" y="22" width="116" height="84" rx="8" fill="#d97706"/><rect x="50" y="30" width="100" height="68" rx="4" fill="#fef3c7"/><circle cx="76" cy="64" r="16" fill="#ef4444"/><text x="76" y="69" font-size="14" text-anchor="middle" fill="#fff" font-weight="bold">90</text><circle cx="122" cy="64" r="16" fill="#10b981"/><text x="122" y="69" font-size="14" text-anchor="middle" fill="#fff" font-weight="bold">25</text>') },
+      { name: 'Albero di Natale Folto 210cm', desc: 'Effetto neve con base in metallo', price: 139, svg: miniSvg('#0f172a', '<rect x="92" y="96" width="16" height="22" fill="#78350f"/><polygon points="100,14 62,56 138,56" fill="#10b981"/><polygon points="100,36 52,78 148,78" fill="#059669"/><polygon points="100,58 42,98 158,98" fill="#047857"/><circle cx="100" cy="14" r="7" fill="#fbbf24"/>') }
+    ];
 
-      if (s) {
-        if (s.type === 'work') {
-          const net = calcNetHours(s);
-          empHours += net;
-          ctx.fillStyle = '#1e40af';
-          ctx.font = 'bold 13px sans-serif';
-          ctx.fillText(`${s.start} - ${s.end}`, x + 10, y + 24);
-          ctx.fillStyle = '#475569';
-          ctx.font = '11px sans-serif';
-          const bTxt = (s.breakStart && s.breakEnd) ? `Pausa ${s.breakStart}-${s.breakEnd}` : 'Senza pausa';
-          ctx.fillText(bTxt, x + 10, y + 41);
-          ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 11px sans-serif';
-          ctx.fillText(`Netto: ${formatHours(net)}`, x + 10, y + 57);
-        } else {
-          const labels = { ferie: 'FERIE', malattia: 'MALATTIA', '104': 'LEGGE 104', permesso: 'PERMESSO', riposo: 'RIPOSO' };
-          ctx.fillStyle = '#991b1b';
-          ctx.font = 'bold 13px sans-serif';
-          ctx.fillText(labels[s.type] || s.type.toUpperCase(), x + 10, y + 38);
+    // 4. REAZIONE A CATENA — 8 catene da 5 parole
+    const CATENA_DATA = [
+      { words: ['NOTTE', 'SANTA', 'CLAUS', 'SLITTA', 'NEVE'], hint: 'Vigilia di Natale' },
+      { words: ['ALBERO', 'NATALE', 'REGALO', 'CARTA', 'FORBICI'], hint: 'Sotto l’albero' },
+      { words: ['CAFFÈ', 'LATTE', 'BISCOTTO', 'FORNO', 'CAMINO'], hint: 'Pausa d’inverno' },
+      { words: ['CENA', 'VIGILIA', 'PESCE', 'MARE', 'SALE'], hint: 'Tavola del 24' },
+      { words: ['MUSICA', 'CANZONE', 'CAMPANA', 'TORRE', 'OROLOGIO'], hint: 'Suoni di festa' },
+      { words: ['CINEMA', 'SCHERMO', 'STELLA', 'COMETA', 'CIELO'], hint: 'Notte stellata' },
+      { words: ['PISTA', 'GHIACCIO', 'FREDDO', 'CALZA', 'BEFANA'], hint: 'Epifania' },
+      { words: ['TAVOLA', 'TOMBOLA', 'NUMERO', 'FORTUNA', 'GIOCO'], hint: 'Dopo cena' }
+    ];
+
+    // 5. VERO O BUFALA? — 12 curiosità
+    const BUFALA_DATA = [
+      { q: 'Il vestito rosso di Babbo Natale fu inventato interamente dalla Coca-Cola nel 1931.', v: false, s: 'Già nell’Ottocento veniva disegnato rosso; la pubblicità lo rese solo celebre ovunque.' },
+      { q: 'In Norvegia si nascondono le scope la Vigilia per paura che le streghe le rubino.', v: true, s: 'È una tradizione popolare antichissima ancora seguita da molte famiglie.' },
+      { q: '“Jingle Bells” nacque originariamente per il Ringraziamento e non per il Natale.', v: true, s: 'Fu composta nel 1857 con il titolo “One Horse Open Sleigh”.' },
+      { q: 'In Italia il Pandoro è più antico del Panettone.', v: false, s: 'Il Panettone risale al XV secolo, il Pandoro fu brevettato nel 1894.' },
+      { q: 'In Giappone è molto popolare mangiare pollo fritto la sera della Vigilia.', v: true, s: 'Merito di una famosa campagna pubblicitaria natalizia del 1974.' },
+      { q: '“Astro del Ciel” (Silent Night) è patrimonio culturale immateriale UNESCO.', v: true, s: 'Inserita nella lista austriaca dell’UNESCO nel 2011.' },
+      { q: 'La prima cartolina di Natale stampata al mondo risale al 1843 a Londra.', v: true, s: 'Commissionata da Sir Henry Cole.' },
+      { q: 'In Australia il Natale cade in piena estate e molti lo passano in spiaggia.', v: true, s: 'Nell’emisfero australe a dicembre ci sono oltre 30 gradi.' },
+      { q: 'Le renne maschio perdono le corna in autunno, mentre le femmine le tengono in inverno.', v: true, s: 'Per questo le renne della slitta potrebbero essere tutte femmine!' },
+      { q: 'La parola “Natale” deriva dal latino “natalis”, cioè “relativo alla nascita”.', v: true, s: 'Riferito al “Dies Natalis”.' },
+      { q: 'Babbo Natale ha un ufficio postale ufficiale a Rovaniemi, in Finlandia.', v: true, s: 'Riceve centinaia di migliaia di letterine ogni anno.' },
+      { q: '“Last Christmas” degli Wham! uscì originariamente nel 1995.', v: false, s: 'Uscì nel dicembre del 1984.' }
+    ];
+
+    // 6. ZOOM MISTERIOSO — 8 illustrazioni SVG
+    const ZOOM_LEVELS = [4.5, 3.0, 2.0, 1.0];
+    const ZOOM_DATA = [
+      { name: 'Albero di Natale Decorato', ox: 50, oy: 36, svg: `<svg viewBox="0 0 200 200" style="width:100%;height:100%"><rect width="200" height="200" fill="#0b1120"/><rect x="88" y="152" width="24" height="32" rx="4" fill="#78350f"/><polygon points="100,26 42,100 158,100" fill="#059669"/><polygon points="100,56 32,128 168,128" fill="#10b981"/><polygon points="100,88 22,158 178,158" fill="#34d399"/><circle cx="78" cy="92" r="7" fill="#fbbf24"/><circle cx="122" cy="116" r="7" fill="#ef4444"/><circle cx="70" cy="140" r="8" fill="#fbbf24"/><circle cx="132" cy="142" r="6" fill="#fff"/><polygon points="100,8 106,22 122,22 109,31 114,45 100,36 86,45 91,31 78,22 94,22" fill="#f59e0b"/></svg>` },
+      { name: 'Bastoncino di Zucchero', ox: 54, oy: 32, svg: `<svg viewBox="0 0 200 200" style="width:100%;height:100%"><rect width="200" height="200" fill="#16223d"/><path d="M122 172 V68 A32 32 0 0 0 58 68 V80" fill="none" stroke="#f8fafc" stroke-width="24" stroke-linecap="round"/><path d="M122 162 V68 A32 32 0 0 0 58 68" fill="none" stroke="#ef4444" stroke-width="24" stroke-dasharray="14 14"/></svg>` },
+      { name: 'Palla di Neve', ox: 50, oy: 48, svg: `<svg viewBox="0 0 200 200" style="width:100%;height:100%"><rect width="200" height="200" fill="#0b1120"/><rect x="52" y="142" width="96" height="30" rx="8" fill="#991b1b"/><circle cx="100" cy="92" r="62" fill="#1e3a5f" stroke="#fbbf24" stroke-width="5"/><polygon points="100,56 72,118 128,118" fill="#10b981"/><circle cx="80" cy="70" r="3" fill="#fff"/><circle cx="124" cy="64" r="3.5" fill="#fff"/><circle cx="64" cy="96" r="2.5" fill="#fff"/><path d="M46 122 Q100 104 154 122 Q132 148 100 148 Q68 148 46 122 Z" fill="#f8fafc"/></svg>` },
+      { name: 'Pupazzo di Neve', ox: 52, oy: 38, svg: `<svg viewBox="0 0 200 200" style="width:100%;height:100%"><rect width="200" height="200" fill="#0f172a"/><circle cx="100" cy="142" r="42" fill="#f8fafc"/><circle cx="100" cy="84" r="30" fill="#f8fafc"/><rect x="74" y="42" width="52" height="10" rx="4" fill="#1e293b"/><rect x="82" y="16" width="36" height="28" rx="4" fill="#1e293b"/><polygon points="100,82 128,88 100,94" fill="#f59e0b"/><circle cx="90" cy="74" r="4" fill="#0f172a"/><circle cx="110" cy="74" r="4" fill="#0f172a"/><rect x="76" y="108" width="48" height="12" rx="6" fill="#ef4444"/></svg>` },
+      { name: 'Campanelle d’Oro', ox: 50, oy: 42, svg: `<svg viewBox="0 0 200 200" style="width:100%;height:100%"><rect width="200" height="200" fill="#0b1120"/><g transform="rotate(-14 78 100)"><path d="M78 44 C56 44 48 74 44 114 L34 128 H122 L112 114 C108 74 100 44 78 44 Z" fill="#f59e0b"/><circle cx="78" cy="134" r="9" fill="#d97706"/></g><g transform="rotate(14 122 100)"><path d="M122 44 C100 44 92 74 88 114 L78 128 H166 L156 114 C152 74 144 44 122 44 Z" fill="#fbbf24"/><circle cx="122" cy="134" r="9" fill="#d97706"/></g><ellipse cx="100" cy="44" rx="22" ry="12" fill="#ef4444"/></svg>` },
+      { name: 'Slitta di Babbo Natale', ox: 48, oy: 56, svg: `<svg viewBox="0 0 200 200" style="width:100%;height:100%"><rect width="200" height="200" fill="#16223d"/><path d="M26 146 H158 Q174 146 174 128" fill="none" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/><path d="M42 128 L52 84 H98 L108 106 H154 Q162 128 144 134 H42 Z" fill="#ef4444"/><rect x="52" y="128" width="12" height="18" fill="#fbbf24"/><rect x="128" y="128" width="12" height="18" fill="#fbbf24"/></svg>` },
+      { name: 'Calza sul Camino', ox: 52, oy: 52, svg: `<svg viewBox="0 0 200 200" style="width:100%;height:100%"><rect width="200" height="200" fill="#0b1120"/><rect x="78" y="34" width="52" height="28" rx="6" fill="#f8fafc"/><path d="M84 62 H124 V120 C124 148 104 166 76 166 C56 166 48 152 54 138 C60 124 78 122 84 114 Z" fill="#ef4444"/><circle cx="72" cy="144" r="8" fill="#fbbf24"/></svg>` },
+      { name: 'Stella Cometa', ox: 44, oy: 44, svg: `<svg viewBox="0 0 200 200" style="width:100%;height:100%"><rect width="200" height="200" fill="#0f172a"/><path d="M78 82 Q132 76 176 128 Q126 112 72 104 Z" fill="rgba(251,191,36,0.55)"/><polygon points="72,38 82,68 114,68 88,86 98,116 72,98 46,116 56,86 30,68 62,68" fill="#fbbf24"/></svg>` }
+    ];
+
+    // 7. ASTA AL BUIO — 8 scatole regalo
+    const ASTA_PRIZES = [
+      { label: '+500', desc: 'Tesoro di Natale!', icon: '💎' },
+      { label: '+300', desc: 'Pacco ricco!', icon: '🎁' },
+      { label: '+200', desc: 'Regalo speciale!', icon: '⭐' },
+      { label: '+100', desc: 'Piccolo bonus!', icon: '🔔' },
+      { label: 'RADDOPPIA', desc: 'Raddoppia il bottino!', icon: '✖️2' },
+      { label: 'SCAMBIA', desc: 'Scambia una scatola!', icon: '🔄' },
+      { label: '-100', desc: 'Imprevisto natalizio!', icon: '⚠️' },
+      { label: 'CARBONE 0', desc: 'Solo carbone!', icon: '🪨' }
+    ];
+
+    /* =====================================================================
+       3. STATO GLOBALE E SINCRONIZZAZIONE
+       ===================================================================== */
+    function newAsta() {
+      const order = [0,1,2,3,4,5,6,7].sort(() => Math.random() - 0.5);
+      return {
+        order,
+        opened: [false,false,false,false,false,false,false,false],
+        owner: ['','','','','','','',''],
+        lastMsg: 'Scegli una scatola da aprire in diretta!'
+      };
+    }
+
+    function defaultState() {
+      return {
+        team1: 'Squadra Pandoro',
+        emoji1: '🎄',
+        team2: 'Squadra Panettone',
+        emoji2: '🎅',
+        trophies1: 0,
+        trophies2: 0,
+        activeTab: 'board', // 'board' | gameId
+        tvMessage: 'Benvenuti a QuizMas 2! Edizione 25 Dicembre',
+        solutionsVisible: true,
+        audioOn: true,
+        champion: 0, // 0 none, 1 team1, 2 team2, 3 draw
+        timer: 15,
+        timerRunning: false,
+        sara: { idx: 0, dur: 3, revealed: false, playing: false },
+        indovina: { idx: 0, clues: 0, revealed: false },
+        prezzo: { idx: 0, bid1: '', bid2: '', revealed: false, winner: 0 },
+        catena: { idx: 0, shown: 1, hintLetters: false, revealed: false },
+        bufala: { idx: 0, revealed: false },
+        zoom: { idx: 0, level: 0, revealed: false },
+        asta: newAsta()
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) return Object.assign(defaultState(), JSON.parse(raw));
+      } catch (e) {}
+      return defaultState();
+    }
+
+    let state = loadState();
+
+    function pushState() {
+      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (bc) { try { bc.postMessage({ type: 'STATE', payload: state }); } catch (e) {} }
+      try {
+        if (tvWindowRef && !tvWindowRef.closed) {
+          tvWindowRef.postMessage({ type: 'STATE', payload: state }, '*');
         }
+      } catch (e) {}
+    }
+
+    function onIncoming(data) {
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'STATE' && data.payload) {
+        state = Object.assign(defaultState(), data.payload);
+        render();
+      } else if (data.type === 'SFX' && data.name && viewMode === 'tv') {
+        playSfx(data.name, true);
+      }
+    }
+
+    if (bc) { try { bc.onmessage = (e) => onIncoming(e.data); } catch (e) {} }
+    try {
+      window.addEventListener('message', (e) => onIncoming(e.data));
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_KEY && e.newValue && viewMode === 'tv') {
+          try { state = Object.assign(defaultState(), JSON.parse(e.newValue)); render(); } catch (err) {}
+        }
+      });
+    } catch (e) {}
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    /* =====================================================================
+       4. WEB AUDIO API (SFX + MELODIE SARABANDA)
+       ===================================================================== */
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      } catch (e) { return null; }
+      return audioCtx;
+    }
+
+    function tone(freq, delay, dur, type, vol) {
+      if (!state.audioOn || !freq) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const t0 = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, t0);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(vol || 0.14, t0 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(t0); osc.stop(t0 + dur + 0.04);
+      } catch (e) {}
+    }
+
+    function playSfx(name, remote) {
+      if (!remote && bc) { try { bc.postMessage({ type: 'SFX', name }); } catch (e) {} }
+      if (!state.audioOn) return;
+      if (name === 'correct') {
+        tone(523.25,0,.12,'sine',.15); tone(659.25,.1,.12,'sine',.15); tone(783.99,.2,.32,'triangle',.17);
+      } else if (name === 'wrong') {
+        tone(185,0,.22,'sawtooth',.13); tone(140,.18,.32,'sawtooth',.13);
+      } else if (name === 'applause') {
+        for (let i = 0; i < 16; i++) tone(320 + Math.random() * 520, i * 0.045, 0.04, 'triangle', 0.06);
+      } else if (name === 'fanfare') {
+        [523.25,659.25,783.99,1046.5].forEach((f, i) => tone(f, i * 0.09, 0.42, 'triangle', 0.16));
+      } else if (name === 'tick') {
+        tone(900, 0, 0.05, 'triangle', 0.08);
+      } else if (name === 'reveal') {
+        tone(440, 0, 0.12, 'sine', 0.12); tone(659.25, 0.1, 0.25, 'triangle', 0.14);
+      }
+    }
+
+    function stopMelody() {
+      melodyTimers.forEach(t => clearTimeout(t));
+      melodyTimers = [];
+      state.sara.playing = false;
+    }
+
+    function playSarabanda(maxSec) {
+      stopMelody();
+      const song = SARABANDA_SONGS[state.sara.idx] || SARABANDA_SONGS[0];
+      let t = 0;
+      for (let i = 0; i < song.m.length; i++) {
+        const [f, d] = song.m[i];
+        if (t >= maxSec) break;
+        const cut = Math.min(d, maxSec - t);
+        tone(f, t, cut * 0.92, 'sine', 0.16);
+        tone(f * 2, t, cut * 0.5, 'triangle', 0.05);
+        t += d;
+      }
+      state.sara.dur = maxSec > 20 ? 99 : maxSec;
+      state.sara.playing = true;
+      pushState(); render();
+      melodyTimers.push(setTimeout(() => {
+        state.sara.playing = false;
+        pushState(); render();
+      }, Math.round((Math.min(t, maxSec) + 0.12) * 1000)));
+    }
+
+    /* =====================================================================
+       5. TIMER 15S (VERO O BUFALA)
+       ===================================================================== */
+    function stopTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      state.timerRunning = false;
+    }
+    function startTimer() {
+      if (timerInterval) return;
+      state.timerRunning = true;
+      pushState(); render();
+      timerInterval = setInterval(() => {
+        if (state.timer > 0) {
+          state.timer--;
+          if (state.timer <= 5 && state.timer > 0) playSfx('tick');
+          pushState(); render();
+        } else {
+          stopTimer();
+          playSfx('wrong');
+          pushState(); render();
+        }
+      }, 1000);
+    }
+
+    /* =====================================================================
+       6. APERTURA MAXISCHERMO TV (2ª scheda)
+       ===================================================================== */
+    function openTvPopup() {
+      getAudioCtx();
+      if (!tvUrlOk) {
+        showPopupFallback = true;
+        render();
+        return;
+      }
+      let win = null;
+      try { win = window.open(tvUrl, 'quizmas2_tv'); } catch (e) { win = null; }
+      if (!win || win.closed) {
+        showPopupFallback = true;
+        render();
+      } else {
+        tvWindowRef = win;
+        showPopupFallback = false;
+        setTimeout(() => pushState(), 350);
+        showToast('📺 Maxischermo TV aperto in una nuova scheda!');
+        render();
+      }
+    }
+
+    /* =====================================================================
+       7. RENDER CONSOLE REGIA (fedele allo screenshot)
+       ===================================================================== */
+    function spoilerHtml(html) {
+      return `
+        <div class="spoiler-box">
+          <div class="spoiler-label">Soluzione Riservata (solo Regia)</div>
+          <div class="${state.solutionsVisible ? '' : 'spoiler-hidden'}">${html}</div>
+        </div>
+      `;
+    }
+
+    function renderMainCard() {
+      const tab = state.activeTab;
+
+      if (tab === 'board') {
+        return `
+          <div class="main-card">
+            <div>
+              <div class="eyebrow">REGOLAMENTO TORNEO DI NATALE</div>
+              <h2 class="card-title">Benvenuti a QuizMas 2!</h2>
+            </div>
+            <div>
+              <button class="btn btn-amber btn-sm" data-action="open-tv">📺 Apri Maxischermo TV</button>
+            </div>
+            <p class="card-desc">
+              Ogni gioco è una <strong>sfida diretta</strong> tra le due squadre: chi vince la sfida conquista <strong>+1 Trofeo (🏆)</strong>. Alla fine dei 7 giochi, la squadra con più Trofei vince il Torneo di Natale!
+            </p>
+            <div class="msg-bar">
+              <input class="input" id="tvMsgInput" type="text" placeholder="Messaggio personalizzato per il Maxischermo TV..." value="${escapeHtml(state.tvMessage)}" />
+              <button class="btn btn-amber" data-action="update-tv-msg">Aggiorna TV</button>
+            </div>
+            <div class="game-list">
+              ${GAMES.map(g => `
+                <button class="game-row-btn" data-tab="${g.id}">
+                  <div class="game-row-left">
+                    <span style="font-size:1.15rem">${g.num}</span>
+                    <div>
+                      <div class="game-row-title">${escapeHtml(g.title)}</div>
+                      <div class="game-row-meta">${escapeHtml(g.info)}</div>
+                    </div>
+                  </div>
+                  <div class="game-row-right">1 🏆</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (tab === 'sarabanda') {
+        const song = SARABANDA_SONGS[state.sara.idx];
+        return `
+          <div class="main-card">
+            <div>
+              <div class="eyebrow">GIOCO 1 • BRANO ${state.sara.idx + 1} DI ${SARABANDA_SONGS.length}</div>
+              <h2 class="card-title">1. Sarabanda Natalizio</h2>
+            </div>
+            ${spoilerHtml(`<strong>${escapeHtml(song.title)}</strong> — ${escapeHtml(song.artist)}`)}
+            <div class="control-section">
+              <div class="section-head"><span>Durata ascolto melodia (Web Audio)</span><span>${state.sara.playing ? '▶ In riproduzione' : 'Pronto'}</span></div>
+              <div class="grid-4">
+                <button class="btn btn-green btn-sm" data-action="sara-play" data-val="1">▶ 1s</button>
+                <button class="btn btn-green btn-sm" data-action="sara-play" data-val="3">▶ 3s</button>
+                <button class="btn btn-green btn-sm" data-action="sara-play" data-val="5">▶ 5s</button>
+                <button class="btn btn-amber btn-sm" data-action="sara-play" data-val="99">▶ Intera</button>
+              </div>
+              <div class="grid-2">
+                <button class="btn btn-red btn-sm" data-action="sara-stop">⏹ Stop</button>
+                <button class="btn btn-blue btn-sm" data-action="sara-reveal">${state.sara.revealed ? 'Nascondi su TV' : 'Rivela Titolo/Artista su TV'}</button>
+              </div>
+              <div class="grid-2">
+                <button class="btn btn-dark btn-sm" data-action="sara-nav" data-val="-1">⬅ Precedente</button>
+                <button class="btn btn-dark btn-sm" data-action="sara-nav" data-val="1">Successivo ➡</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (tab === 'indovina') {
+        const p = INDOVINA_DATA[state.indovina.idx];
+        return `
+          <div class="main-card">
+            <div>
+              <div class="eyebrow">GIOCO 2 • PERSONAGGIO ${state.indovina.idx + 1} DI ${INDOVINA_DATA.length} (${escapeHtml(p.cat)})</div>
+              <h2 class="card-title">2. Indovina Chi?</h2>
+            </div>
+            ${spoilerHtml(`<strong>${escapeHtml(p.name)}</strong>`)}
+            <div class="control-section">
+              <div class="section-head"><span>Indizi svelati su TV: ${state.indovina.clues} / 5</span></div>
+              <div class="grid-2">
+                <button class="btn btn-green btn-sm" data-action="ind-clue">Svela Indizio (${Math.min(5, state.indovina.clues + 1)}/5)</button>
+                <button class="btn btn-amber btn-sm" data-action="ind-reveal">${state.indovina.revealed ? 'Nascondi su TV' : 'Rivela Identità su TV'}</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;font-size:0.82rem;color:var(--text-muted)">
+                ${p.clues.map((c, i) => `<div>${i < state.indovina.clues ? '✅' : '▫️'} ${i + 1}. ${escapeHtml(c)}</div>`).join('')}
+              </div>
+              <div class="grid-2">
+                <button class="btn btn-dark btn-sm" data-action="ind-nav" data-val="-1">⬅ Precedente</button>
+                <button class="btn btn-dark btn-sm" data-action="ind-nav" data-val="1">Successivo ➡</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (tab === 'prezzo') {
+        const it = PREZZO_ITEMS[state.prezzo.idx];
+        return `
+          <div class="main-card">
+            <div>
+              <div class="eyebrow">GIOCO 3 • REGALO ${state.prezzo.idx + 1} DI ${PREZZO_ITEMS.length}</div>
+              <h2 class="card-title">3. Il Prezzo Giusto</h2>
+            </div>
+            ${spoilerHtml(`${escapeHtml(it.name)} — Prezzo reale: <strong>€ ${it.price}</strong>`)}
+            <div class="control-section">
+              <div class="section-head"><span>Inserisci le stime delle due squadre (€)</span></div>
+              <div class="grid-2">
+                <input class="input" type="number" data-input="prezzo-bid1" placeholder="Stima ${escapeHtml(state.team1)} €" value="${escapeHtml(state.prezzo.bid1)}" />
+                <input class="input" type="number" data-input="prezzo-bid2" placeholder="Stima ${escapeHtml(state.team2)} €" value="${escapeHtml(state.prezzo.bid2)}" />
+              </div>
+              <button class="btn btn-amber btn-sm" data-action="prezzo-calc">Calcola Vincitore e Rivela su TV</button>
+              <div class="grid-2">
+                <button class="btn btn-dark btn-sm" data-action="prezzo-nav" data-val="-1">⬅ Precedente</button>
+                <button class="btn btn-dark btn-sm" data-action="prezzo-nav" data-val="1">Successivo ➡</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (tab === 'catena') {
+        const ch = CATENA_DATA[state.catena.idx];
+        return `
+          <div class="main-card">
+            <div>
+              <div class="eyebrow">GIOCO 4 • CATENA ${state.catena.idx + 1} DI ${CATENA_DATA.length}</div>
+              <h2 class="card-title">4. Reazione a Catena</h2>
+            </div>
+            ${spoilerHtml(`${ch.words.map(escapeHtml).join(' → ')}<br><small>Tema: ${escapeHtml(ch.hint)}</small>`)}
+            <div class="control-section">
+              <div class="section-head"><span>Parole mostrate su TV: ${state.catena.shown} / 5</span></div>
+              <div class="grid-3">
+                <button class="btn btn-green btn-sm" data-action="catena-next">+1 Parola su TV</button>
+                <button class="btn btn-dark btn-sm" data-action="catena-hint">${state.catena.hintLetters ? 'Nascondi Iniziali' : 'Mostra Iniziali'}</button>
+                <button class="btn btn-amber btn-sm" data-action="catena-reveal">${state.catena.revealed ? 'Nascondi Tutto' : 'Rivela Tutto'}</button>
+              </div>
+              <div class="grid-2">
+                <button class="btn btn-dark btn-sm" data-action="catena-nav" data-val="-1">⬅ Precedente</button>
+                <button class="btn btn-dark btn-sm" data-action="catena-nav" data-val="1">Successiva ➡</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (tab === 'bufala') {
+        const b = BUFALA_DATA[state.bufala.idx];
+        return `
+          <div class="main-card">
+            <div>
+              <div class="eyebrow">GIOCO 5 • DOMANDA ${state.bufala.idx + 1} DI ${BUFALA_DATA.length}</div>
+              <h2 class="card-title">5. Vero o Bufala?</h2>
+            </div>
+            <p class="card-desc" style="color:#fff;font-weight:700">“${escapeHtml(b.q)}”</p>
+            ${spoilerHtml(`<strong>${b.v ? 'VERO' : 'BUFALA'}</strong> — ${escapeHtml(b.s)}`)}
+            <div class="control-section">
+              <div class="section-head"><span>Timer 15s</span><span class="tabular" style="font-size:1.1rem">${state.timer}s</span></div>
+              <div class="grid-3">
+                <button class="btn btn-green btn-sm" data-action="timer-toggle">${state.timerRunning ? 'Pausa' : 'Avvia 15s'}</button>
+                <button class="btn btn-dark btn-sm" data-action="timer-reset">Reset 15s</button>
+                <button class="btn btn-amber btn-sm" data-action="bufala-reveal">${state.bufala.revealed ? 'Nascondi su TV' : 'Rivela Esito su TV'}</button>
+              </div>
+              <div class="grid-2">
+                <button class="btn btn-dark btn-sm" data-action="bufala-nav" data-val="-1">⬅ Precedente</button>
+                <button class="btn btn-dark btn-sm" data-action="bufala-nav" data-val="1">Successiva ➡</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (tab === 'zoom') {
+        const z = ZOOM_DATA[state.zoom.idx];
+        return `
+          <div class="main-card">
+            <div>
+              <div class="eyebrow">GIOCO 6 • IMMAGINE ${state.zoom.idx + 1} DI ${ZOOM_DATA.length}</div>
+              <h2 class="card-title">6. Zoom Misterioso</h2>
+            </div>
+            ${spoilerHtml(`<strong>${escapeHtml(z.name)}</strong>`)}
+            <div class="control-section">
+              <div class="section-head"><span>Zoom attuale su TV: ${ZOOM_LEVELS[state.zoom.level].toFixed(1)}x</span></div>
+              <div class="grid-2">
+                <button class="btn btn-green btn-sm" data-action="zoom-out">Riduci Zoom</button>
+                <button class="btn btn-amber btn-sm" data-action="zoom-reveal">1.0x e Rivela Nome su TV</button>
+              </div>
+              <div class="grid-2">
+                <button class="btn btn-dark btn-sm" data-action="zoom-nav" data-val="-1">⬅ Precedente</button>
+                <button class="btn btn-dark btn-sm" data-action="zoom-nav" data-val="1">Successiva ➡</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (tab === 'asta') {
+        const a = state.asta;
+        return `
+          <div class="main-card">
+            <div>
+              <div class="eyebrow">GIOCO 7 • 8 SCATOLE REGALO</div>
+              <h2 class="card-title">7. Asta al Buio</h2>
+            </div>
+            ${spoilerHtml([0,1,2,3,4,5,6,7].map(i => `S${i+1}: <strong>${ASTA_PRIZES[a.order[i]].label}</strong>`).join(' • '))}
+            <div class="control-section">
+              <div class="regia-box-grid">
+                ${[0,1,2,3,4,5,6,7].map(i => {
+                  const open = a.opened[i];
+                  const pr = ASTA_PRIZES[a.order[i]];
+                  return `
+                    <div class="regia-box ${open ? 'opened' : ''}">
+                      <div style="font-weight:900">Scatola #${i + 1}</div>
+                      ${open
+                        ? `<div style="color:var(--amber-light);font-weight:900">${pr.icon} ${pr.label}</div>`
+                        : `<div style="display:flex;gap:4px;justify-content:center">
+                             <button class="btn btn-green btn-xs" data-action="asta-open" data-val="${i}" data-team="1">${escapeHtml(state.emoji1)}</button>
+                             <button class="btn btn-blue btn-xs" data-action="asta-open" data-val="${i}" data-team="2">${escapeHtml(state.emoji2)}</button>
+                           </div>`
+                      }
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <button class="btn btn-red btn-sm" data-action="asta-reset">🔀 Mescola e Azzera Scatole</button>
+            </div>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function renderRegia() {
+      return `
+        <div class="regia-container">
+          <!-- 1. HEADER -->
+          <header class="regia-header">
+            <div class="brand-row">
+              <div class="brand-icon">🎄</div>
+              <div>
+                <h1 class="brand-title">QUIZMAS 2 • IL RITORNO</h1>
+                <p class="brand-sub">Regia Presentatore & Maxischermo TV • Edizione 25 Dicembre</p>
+              </div>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-amber btn-sm" data-action="open-tv">📺 Apri Maxischermo TV</button>
+              <button class="btn btn-blue btn-sm" data-action="tv-here">📺 Modalità TV Qui</button>
+              <button class="btn btn-outline btn-sm" data-action="toggle-solutions">${state.solutionsVisible ? '👁 Soluzioni Visibili' : '🙈 Soluzioni Nascoste'}</button>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-dark btn-xs" data-action="toggle-audio">${state.audioOn ? '🔊 Audio ON' : '🔇 Audio OFF'}</button>
+              <button class="btn btn-dark btn-icon" title="Applausi" data-sfx="applause">👏</button>
+              <button class="btn btn-dark btn-icon" title="Corretto" data-sfx="correct">🔔</button>
+              <button class="btn btn-dark btn-icon" title="Errore" data-sfx="wrong">🚨</button>
+              <button class="btn btn-dark btn-icon" title="Fanfara" data-sfx="fanfare">🎉</button>
+            </div>
+          </header>
+
+          ${showPopupFallback ? `
+            <div class="popup-banner">
+              <div class="popup-banner-title">⚠️ Apertura popup bloccata dal browser o dall’anteprima.</div>
+              <div class="popup-banner-actions">
+                ${tvUrlOk ? `<a class="btn btn-amber btn-sm" href="${escapeHtml(tvUrl)}" target="_blank" rel="noopener">Apri TV manualmente</a>` : ''}
+                <button class="btn btn-blue btn-sm" data-action="tv-here">Usa Modalità TV Qui</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- 2. SCOREBOARD CARD -->
+          <section class="scoreboard-card">
+            <div class="team-row">
+              <select class="emoji-select" data-input="emoji1">${EMOJIS.map(e => `<option value="${e}" ${state.emoji1===e?'selected':''}>${e}</option>`).join('')}</select>
+              <input class="team-input" type="text" data-input="team1" value="${escapeHtml(state.team1)}" />
+              <div class="team-controls">
+                <button class="btn btn-red btn-xs" data-action="trophy" data-team="1" data-val="-1">-1</button>
+                <span class="trophy-pill tabular">🏆 ${state.trophies1}</span>
+                <button class="btn btn-green btn-xs" data-action="trophy" data-team="1" data-val="1">+1</button>
+              </div>
+            </div>
+
+            <div class="score-divider">
+              <div class="score-divider-label">TROFEI TORNEO (1 GIOCO = 1 🏆)</div>
+              <button class="btn btn-amber btn-xs" data-action="proclaim">🏆 Proclama Campione</button>
+              ${resetConfirm
+                ? `<button class="btn btn-red btn-xs" data-action="reset-yes">Conferma</button>
+                   <button class="btn btn-outline btn-xs" data-action="reset-no">Annulla</button>`
+                : `<button class="btn btn-outline btn-xs" data-action="reset-ask">Azzera 🏆</button>`
+              }
+            </div>
+
+            <div class="team-row">
+              <select class="emoji-select" data-input="emoji2">${EMOJIS.map(e => `<option value="${e}" ${state.emoji2===e?'selected':''}>${e}</option>`).join('')}</select>
+              <input class="team-input" type="text" data-input="team2" value="${escapeHtml(state.team2)}" />
+              <div class="team-controls">
+                <button class="btn btn-red btn-xs" data-action="trophy" data-team="2" data-val="-1">-1</button>
+                <span class="trophy-pill tabular">🏆 ${state.trophies2}</span>
+                <button class="btn btn-green btn-xs" data-action="trophy" data-team="2" data-val="1">+1</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. NAVIGATION PILLS -->
+          <nav class="nav-pills">
+            <button class="pill-tab ${state.activeTab==='board'?'active':''}" data-tab="board">🏠 TABELLONE TORNEO</button>
+            ${GAMES.map(g => `<button class="pill-tab ${state.activeTab===g.id?'active':''}" data-tab="${g.id}">${escapeHtml(g.label)}</button>`).join('')}
+          </nav>
+
+          <!-- 4. MAIN CONTENT CARD -->
+          ${renderMainCard()}
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       8. RENDER MAXISCHERMO TV (pulito, ZERO controlli, ZERO spoiler)
+       ===================================================================== */
+    function renderTv() {
+      let stage = '';
+      let confetti = '';
+
+      if (state.champion > 0) {
+        const wText = state.champion === 1
+          ? `${state.emoji1} ${state.team1}`
+          : state.champion === 2
+            ? `${state.emoji2} ${state.team2}`
+            : 'Incredibile Pareggio!';
+        stage = `
+          <div class="tv-game-badge">🎉 Gran Finale • Edizione 25 Dicembre</div>
+          <h2 class="tv-heading" style="color:var(--amber-light)">${state.champion === 3 ? wText : 'Campione: ' + escapeHtml(wText)}</h2>
+          <p class="tv-sub">${escapeHtml(state.emoji1)} ${escapeHtml(state.team1)}: <strong>${state.trophies1} 🏆</strong> &nbsp;•&nbsp; ${escapeHtml(state.emoji2)} ${escapeHtml(state.team2)}: <strong>${state.trophies2} 🏆</strong></p>
+        `;
+        const cols = ['#f59e0b','#10b981','#3b82f6','#ef4444','#fbbf24','#f8fafc'];
+        confetti = `<div class="confetti-layer">${Array.from({length:36},(_,i)=>`<span class="confetti-piece" style="left:${(i*2.8)%100}%;background:${cols[i%cols.length]};animation-duration:${(2.6+(i%5)*0.6).toFixed(1)}s;animation-delay:${-(i*0.2).toFixed(1)}s"></span>`).join('')}</div>`;
+      } else if (state.activeTab === 'board') {
+        stage = `
+          <div class="tv-game-badge">🎄 Edizione 25 Dicembre</div>
+          <h2 class="tv-heading">QuizMas 2: Il Ritorno</h2>
+          <p class="tv-sub">Ogni gioco mette in palio 1 Trofeo 🏆. Pronti per la sfida?</p>
+          <div class="tv-overview">
+            ${GAMES.map(g => `<div class="tv-ov-item">${g.num} ${escapeHtml(g.title)}</div>`).join('')}
+          </div>
+        `;
+      } else if (state.activeTab === 'sarabanda') {
+        const song = SARABANDA_SONGS[state.sara.idx];
+        const bars = Array.from({length:12},(_,i)=>`<div class="tv-eq-bar" style="--d:${(0.28+(i%5)*0.09).toFixed(2)}s"></div>`).join('');
+        stage = `
+          <div class="tv-game-badge">Brano ${state.sara.idx + 1} / ${SARABANDA_SONGS.length} • ${state.sara.dur > 20 ? 'Intera' : state.sara.dur + 's'}</div>
+          <h2 class="tv-heading">🎵 Sarabanda Natalizio</h2>
+          <div class="tv-eq ${state.sara.playing ? 'playing' : ''}">${bars}</div>
+          ${state.sara.revealed ? `<div class="tv-answer-box">${escapeHtml(song.title)} — ${escapeHtml(song.artist)}</div>` : `<p class="tv-sub">Ascoltate bene la melodia...</p>`}
+        `;
+      } else if (state.activeTab === 'indovina') {
+        const p = INDOVINA_DATA[state.indovina.idx];
+        stage = `
+          <div class="tv-game-badge">Personaggio ${state.indovina.idx + 1} / ${INDOVINA_DATA.length} • ${escapeHtml(p.cat)}</div>
+          <h2 class="tv-heading">🎭 Indovina Chi?</h2>
+          <div class="tv-clues">
+            ${p.clues.slice(0, state.indovina.clues).map((c, i) => `<div class="tv-clue-item">Indizio ${i+1}: ${escapeHtml(c)}</div>`).join('')}
+            ${state.indovina.clues === 0 ? `<div class="tv-clue-item" style="text-align:center;color:var(--text-muted)">In attesa del primo indizio...</div>` : ''}
+          </div>
+          ${state.indovina.revealed ? `<div class="tv-answer-box">${escapeHtml(p.name)}</div>` : ''}
+        `;
+      } else if (state.activeTab === 'prezzo') {
+        const it = PREZZO_ITEMS[state.prezzo.idx];
+        stage = `
+          <div class="tv-game-badge">Regalo ${state.prezzo.idx + 1} / ${PREZZO_ITEMS.length}</div>
+          <h2 class="tv-heading">🏷️ Il Prezzo Giusto</h2>
+          <div style="width:min(300px,80vw);margin:14px auto">${it.svg}</div>
+          <div style="font-size:clamp(1.2rem,2.6vw,1.8rem);font-weight:900">${escapeHtml(it.name)}</div>
+          <p class="tv-sub" style="margin-top:4px">${escapeHtml(it.desc)}</p>
+          ${state.prezzo.revealed
+            ? `<div class="tv-answer-box">€ ${it.price} ${state.prezzo.winner ? '• Vince ' + escapeHtml(state.prezzo.winner===1?state.team1:state.team2) : ''}</div>`
+            : `<p class="tv-sub" style="color:var(--amber-light);font-weight:900">Prezzo: € ???</p>`
+          }
+        `;
+      } else if (state.activeTab === 'catena') {
+        const ch = CATENA_DATA[state.catena.idx];
+        stage = `
+          <div class="tv-game-badge">Catena ${state.catena.idx + 1} / ${CATENA_DATA.length}</div>
+          <h2 class="tv-heading">🔗 Reazione a Catena</h2>
+          <div class="tv-chain">
+            ${ch.words.map((w, i) => {
+              const isOpen = state.catena.revealed || i < state.catena.shown;
+              const txt = isOpen ? w : (state.catena.hintLetters ? w[0] + ' • • •' : '•••••');
+              return `<div class="tv-chain-slot ${isOpen ? 'open' : ''}">${escapeHtml(txt)}</div>`;
+            }).join('')}
+          </div>
+        `;
+      } else if (state.activeTab === 'bufala') {
+        const b = BUFALA_DATA[state.bufala.idx];
+        stage = `
+          <div class="tv-game-badge">Domanda ${state.bufala.idx + 1} / ${BUFALA_DATA.length}</div>
+          <h2 class="tv-heading">⚖️ Vero o Bufala?</h2>
+          <div class="tv-timer tabular ${state.timer <= 5 ? 'urgent' : ''}">${state.timer}s</div>
+          <p class="tv-sub" style="color:#fff;font-size:clamp(1.2rem,2.8vw,1.9rem)">“${escapeHtml(b.q)}”</p>
+          ${state.bufala.revealed
+            ? `<div class="tv-answer-box ${b.v ? '' : 'wrong'}">${b.v ? '✅ VERO' : '❌ BUFALA'}</div><p class="tv-sub">${escapeHtml(b.s)}</p>`
+            : ''
+          }
+        `;
+      } else if (state.activeTab === 'zoom') {
+        const z = ZOOM_DATA[state.zoom.idx];
+        const scale = ZOOM_LEVELS[state.zoom.level] || 1;
+        stage = `
+          <div class="tv-game-badge">Immagine ${state.zoom.idx + 1} / ${ZOOM_DATA.length}</div>
+          <h2 class="tv-heading">🔭 Zoom Misterioso</h2>
+          <div class="tv-zoom-frame">
+            <div class="tv-zoom-tag">${scale.toFixed(1)}x</div>
+            <div class="tv-zoom-inner" style="transform-origin:${z.ox}% ${z.oy}%;transform:scale(${scale})">${z.svg}</div>
+          </div>
+          ${state.zoom.revealed ? `<div class="tv-answer-box">${escapeHtml(z.name)}</div>` : `<p class="tv-sub">Di quale oggetto natalizio si tratta?</p>`}
+        `;
+      } else if (state.activeTab === 'asta') {
+        const a = state.asta;
+        stage = `
+          <div class="tv-game-badge">🎁 Asta al Buio • 8 Scatole</div>
+          <p class="tv-sub" style="color:var(--amber-light);font-weight:800;margin-top:0">${escapeHtml(a.lastMsg)}</p>
+          <div class="tv-asta-grid">
+            ${[0,1,2,3,4,5,6,7].map(i => {
+              const open = a.opened[i];
+              const pr = ASTA_PRIZES[a.order[i]];
+              return `
+                <div class="tv-asta-box ${open ? 'opened' : ''}">
+                  <div style="font-size:2rem">${open ? pr.icon : '🎁'}</div>
+                  <div style="font-weight:900;margin-top:4px">Scatola #${i + 1}</div>
+                  ${open
+                    ? `<div style="color:var(--amber-light);font-weight:900;margin-top:4px">${pr.label}</div><div style="font-size:0.78rem;color:var(--text-muted)">${escapeHtml(a.owner[i])}</div>`
+                    : `<div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">Chiusa</div>`
+                  }
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        ${confetti}
+        <div class="tv-screen">
+          <header class="tv-topbar">
+            <div class="tv-team">
+              <span class="tv-team-emoji">${escapeHtml(state.emoji1)}</span>
+              <span class="tv-team-name">${escapeHtml(state.team1)}</span>
+              <span class="tv-team-trophy tabular">🏆 ${state.trophies1}</span>
+            </div>
+            <div class="tv-center-brand">
+              <div class="tv-center-title">QUIZMAS 2</div>
+              <div class="tv-center-sub">Edizione 25 Dicembre</div>
+            </div>
+            <div class="tv-team">
+              <span class="tv-team-trophy tabular">🏆 ${state.trophies2}</span>
+              <span class="tv-team-name">${escapeHtml(state.team2)}</span>
+              <span class="tv-team-emoji">${escapeHtml(state.emoji2)}</span>
+            </div>
+          </header>
+          <main class="tv-stage">${stage}</main>
+          <div class="tv-ticker">${escapeHtml(state.tvMessage)}</div>
+          ${openedTvHere ? `<button class="tv-back-btn" data-action="back-regia">↩ Regia</button>` : ''}
+        </div>
+      `;
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      if (!app) return;
+      app.innerHTML = (viewMode === 'tv') ? renderTv() : renderRegia();
+    }
+
+    /* =====================================================================
+       9. EVENT DELEGATION CENTRALE
+       ===================================================================== */
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        stopMelody(); stopTimer();
+        state.activeTab = tabBtn.getAttribute('data-tab');
+        state.champion = 0;
+        pushState(); render();
+        return;
+      }
+
+      const sfxBtn = e.target.closest('[data-sfx]');
+      if (sfxBtn) {
+        getAudioCtx();
+        playSfx(sfxBtn.getAttribute('data-sfx'));
+        return;
+      }
+
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-action');
+      const val = btn.getAttribute('data-val');
+      const team = Number(btn.getAttribute('data-team') || 0);
+      getAudioCtx();
+
+      switch (action) {
+        case 'open-tv': openTvPopup(); break;
+        case 'tv-here': viewMode = 'tv'; openedTvHere = true; showPopupFallback = false; render(); break;
+        case 'back-regia': viewMode = 'regia'; openedTvHere = false; render(); break;
+        case 'toggle-solutions': state.solutionsVisible = !state.solutionsVisible; pushState(); render(); break;
+        case 'toggle-audio': state.audioOn = !state.audioOn; pushState(); render(); break;
+
+        case 'update-tv-msg': {
+          const inp = document.getElementById('tvMsgInput');
+          if (inp) state.tvMessage = inp.value;
+          pushState();
+          showToast('📺 Messaggio aggiornato sul Maxischermo TV!');
+          break;
+        }
+
+        case 'trophy':
+          if (team === 1) state.trophies1 = Math.max(0, state.trophies1 + Number(val));
+          if (team === 2) state.trophies2 = Math.max(0, state.trophies2 + Number(val));
+          if (Number(val) > 0) playSfx('correct');
+          pushState(); render();
+          break;
+
+        case 'proclaim':
+          state.champion = state.trophies1 > state.trophies2 ? 1 : (state.trophies2 > state.trophies1 ? 2 : 3);
+          playSfx('fanfare');
+          showToast('🏆 Campione proclamato sul Maxischermo TV!');
+          pushState(); render();
+          break;
+
+        case 'reset-ask': resetConfirm = true; render(); break;
+        case 'reset-no': resetConfirm = false; render(); break;
+        case 'reset-yes':
+          state.trophies1 = 0; state.trophies2 = 0; state.champion = 0;
+          resetConfirm = false;
+          pushState(); render();
+          showToast('🏆 Trofei azzerati!');
+          break;
+
+        // Sarabanda
+        case 'sara-play': playSarabanda(Number(val) || 3); break;
+        case 'sara-stop': stopMelody(); pushState(); render(); break;
+        case 'sara-reveal': state.sara.revealed = !state.sara.revealed; if (state.sara.revealed) playSfx('reveal'); pushState(); render(); break;
+        case 'sara-nav':
+          stopMelody();
+          state.sara.idx = (state.sara.idx + Number(val) + SARABANDA_SONGS.length) % SARABANDA_SONGS.length;
+          state.sara.revealed = false;
+          pushState(); render();
+          break;
+
+        // Indovina Chi
+        case 'ind-clue': state.indovina.clues = Math.min(5, state.indovina.clues + 1); playSfx('reveal'); pushState(); render(); break;
+        case 'ind-reveal': state.indovina.revealed = !state.indovina.revealed; if (state.indovina.revealed) playSfx('correct'); pushState(); render(); break;
+        case 'ind-nav':
+          state.indovina.idx = (state.indovina.idx + Number(val) + INDOVINA_DATA.length) % INDOVINA_DATA.length;
+          state.indovina.clues = 0; state.indovina.revealed = false;
+          pushState(); render();
+          break;
+
+        // Prezzo Giusto
+        case 'prezzo-calc': {
+          const it = PREZZO_ITEMS[state.prezzo.idx];
+          const b1 = Number(state.prezzo.bid1), b2 = Number(state.prezzo.bid2);
+          let w = 0;
+          if (state.prezzo.bid1 !== '' && state.prezzo.bid2 !== '') {
+            const ok1 = b1 <= it.price, ok2 = b2 <= it.price;
+            if (ok1 && ok2) w = b1 > b2 ? 1 : (b2 > b1 ? 2 : 0);
+            else if (ok1) w = 1;
+            else if (ok2) w = 2;
+            else w = Math.abs(b1 - it.price) < Math.abs(b2 - it.price) ? 1 : 2;
+          }
+          state.prezzo.winner = w;
+          state.prezzo.revealed = true;
+          playSfx('fanfare');
+          pushState(); render();
+          break;
+        }
+        case 'prezzo-nav':
+          state.prezzo.idx = (state.prezzo.idx + Number(val) + PREZZO_ITEMS.length) % PREZZO_ITEMS.length;
+          state.prezzo.bid1 = ''; state.prezzo.bid2 = ''; state.prezzo.revealed = false; state.prezzo.winner = 0;
+          pushState(); render();
+          break;
+
+        // Reazione a Catena
+        case 'catena-next': state.catena.shown = Math.min(5, state.catena.shown + 1); playSfx('reveal'); pushState(); render(); break;
+        case 'catena-hint': state.catena.hintLetters = !state.catena.hintLetters; pushState(); render(); break;
+        case 'catena-reveal': state.catena.revealed = !state.catena.revealed; if (state.catena.revealed) playSfx('correct'); pushState(); render(); break;
+        case 'catena-nav':
+          state.catena.idx = (state.catena.idx + Number(val) + CATENA_DATA.length) % CATENA_DATA.length;
+          state.catena.shown = 1; state.catena.hintLetters = false; state.catena.revealed = false;
+          pushState(); render();
+          break;
+
+        // Vero o Bufala
+        case 'timer-toggle': if (state.timerRunning) { stopTimer(); pushState(); render(); } else startTimer(); break;
+        case 'timer-reset': stopTimer(); state.timer = 15; pushState(); render(); break;
+        case 'bufala-reveal':
+          state.bufala.revealed = !state.bufala.revealed;
+          if (state.bufala.revealed) playSfx(BUFALA_DATA[state.bufala.idx].v ? 'correct' : 'wrong');
+          pushState(); render();
+          break;
+        case 'bufala-nav':
+          stopTimer(); state.timer = 15;
+          state.bufala.idx = (state.bufala.idx + Number(val) + BUFALA_DATA.length) % BUFALA_DATA.length;
+          state.bufala.revealed = false;
+          pushState(); render();
+          break;
+
+        // Zoom Misterioso
+        case 'zoom-out':
+          state.zoom.level = Math.min(ZOOM_LEVELS.length - 1, state.zoom.level + 1);
+          if (state.zoom.level === ZOOM_LEVELS.length - 1) state.zoom.revealed = true;
+          pushState(); render();
+          break;
+        case 'zoom-reveal': state.zoom.level = ZOOM_LEVELS.length - 1; state.zoom.revealed = true; playSfx('correct'); pushState(); render(); break;
+        case 'zoom-nav':
+          state.zoom.idx = (state.zoom.idx + Number(val) + ZOOM_DATA.length) % ZOOM_DATA.length;
+          state.zoom.level = 0; state.zoom.revealed = false;
+          pushState(); render();
+          break;
+
+        // Asta al Buio
+        case 'asta-open': {
+          const i = Number(val);
+          if (state.asta.opened[i]) break;
+          const tmName = team === 1 ? `${state.emoji1} ${state.team1}` : `${state.emoji2} ${state.team2}`;
+          const pr = ASTA_PRIZES[state.asta.order[i]];
+          state.asta.opened[i] = true;
+          state.asta.owner[i] = tmName;
+          state.asta.lastMsg = `${tmName} apre Scatola #${i + 1}: ${pr.icon} ${pr.label} — ${pr.desc}`;
+          playSfx(pr.label.startsWith('-') || pr.label.startsWith('CARBONE') ? 'wrong' : 'fanfare');
+          pushState(); render();
+          break;
+        }
+        case 'asta-reset': state.asta = newAsta(); pushState(); render(); break;
       }
     });
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(xTot, y, totW, rowH);
-    ctx.strokeRect(xTot, y, totW, rowH);
-    ctx.fillStyle = '#1e40af';
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(formatHours(empHours), xTot + 14, y + 38);
-  });
+    document.addEventListener('input', (e) => {
+      const k = e.target.getAttribute('data-input');
+      if (!k) return;
+      if (k === 'team1') state.team1 = e.target.value || 'Squadra Pandoro';
+      else if (k === 'team2') state.team2 = e.target.value || 'Squadra Panettone';
+      else if (k === 'prezzo-bid1') state.prezzo.bid1 = e.target.value;
+      else if (k === 'prezzo-bid2') state.prezzo.bid2 = e.target.value;
+      pushState();
+    });
 
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
-  const link = document.createElement('a');
-  link.download = `Turni_Reparto_${toISO(days[0])}.jpg`;
-  link.href = dataUrl;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  setStatus('File JPEG scaricato!');
-}
+    document.addEventListener('change', (e) => {
+      const k = e.target.getAttribute('data-input');
+      if (!k) return;
+      if (k === 'emoji1') state.emoji1 = e.target.value;
+      else if (k === 'emoji2') state.emoji2 = e.target.value;
+      pushState(); render();
+    });
 
-function exportPDF() {
-  document.getElementById('printHeader').style.display = 'block';
-  window.print();
-  setTimeout(() => {
-    document.getElementById('printHeader').style.display = 'none';
-  }, 500);
-}
-
-function renderSearch() {
-  const select = document.getElementById('searchEmpSelect');
-  const prevVal = select.value;
-  select.innerHTML = '<option value="">-- Tutti i colleghi (Attivi + Archivio) --</option>';
-  state.employees.forEach(emp => {
-    const opt = document.createElement('option');
-    opt.value = emp.id;
-    opt.textContent = emp.name + (emp.active ? '' : ' [Archiviato]');
-    select.appendChild(opt);
-  });
-  select.value = prevVal;
-
-  const query = document.getElementById('searchNameInput').value.trim().toLowerCase();
-  const selectedId = select.value;
-  const onlyHol = document.getElementById('chkOnlyHolidays').checked;
-
-  const rows = [];
-  Object.keys(state.shifts).forEach(key => {
-    const [empId, iso] = key.split('_');
-    const emp = state.employees.find(e => e.id === empId);
-    if (!emp) return;
-    if (selectedId && emp.id !== selectedId) return;
-    if (query && !emp.name.toLowerCase().includes(query)) return;
-
-    const [y, m, d] = iso.split('-').map(Number);
-    const dateObj = new Date(y, m - 1, d);
-    const hol = getHolidayName(dateObj);
-    const shift = state.shifts[key];
-
-    if (onlyHol) {
-      if (!hol || shift.type !== 'work') return;
-    }
-
-    rows.push({ iso, dateObj, emp, shift, hol });
-  });
-
-  rows.sort((a, b) => b.iso.localeCompare(a.iso));
-
-  const dayNames = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
-  let html = '';
-  let totalHours = 0;
-
-  rows.forEach(r => {
-    const net = calcNetHours(r.shift);
-    totalHours += net;
-    const typeLabels = { work: 'Lavoro', ferie: 'Ferie', malattia: 'Malattia', '104': 'Legge 104', permesso: 'Permesso', riposo: 'Riposo' };
-    const orario = r.shift.type === 'work'
-      ? `${r.shift.start} - ${r.shift.end}` + ((r.shift.breakStart && r.shift.breakEnd) ? ` (Pausa ${r.shift.breakStart}-${r.shift.breakEnd})` : '')
-      : '-';
-
-    html += `<tr>
-      <td><strong>${r.iso.split('-').reverse().join('/')}</strong></td>
-      <td>${dayNames[r.dateObj.getDay()]}</td>
-      <td>${r.emp.name} ${r.emp.active ? '' : '<span class="pill-tag" style="background:#64748b;">Archivio</span>'}</td>
-      <td>${typeLabels[r.shift.type] || r.shift.type}</td>
-      <td>${orario}</td>
-      <td><strong>${r.shift.type === 'work' ? formatHours(net) : '-'}</strong></td>
-      <td>${r.hol ? `<span style="color:#dc2626; font-weight:700;">★ ${r.hol}</span>` : 'Feriale'}</td>
-    </tr>`;
-  });
-
-  if (rows.length === 0) {
-    html = '<tr><td colspan="7" style="padding:20px; color:#64748b;">Nessun turno trovato con i filtri selezionati.</td></tr>';
-  }
-
-  document.getElementById('searchBody').innerHTML = html;
-  document.getElementById('searchSummary').textContent = `Trovati ${rows.length} turni — Totale ore lavorate (pause escluse): ${formatHours(totalHours)}`;
-}
-
-function syncSearchSelect() {
-  document.getElementById('searchNameInput').value = '';
-  renderSearch();
-}
-
-function renderStaff() {
-  let html = '';
-  state.employees.forEach(emp => {
-    const shiftCount = Object.keys(state.shifts).filter(k => k.startsWith(emp.id + '_')).length;
-    html += `<tr>
-      <td style="text-align:left;"><strong>${emp.name}</strong></td>
-      <td>${emp.role || '-'}</td>
-      <td>${emp.active ? '<span class="badge b-work">Attivo in Reparto</span>' : '<span class="badge b-riposo">Archiviato (Storico Intatto)</span>'}</td>
-      <td>${shiftCount}</td>
-      <td>
-        ${emp.active
-          ? `<button class="btn btn-danger" onclick="toggleEmpActive('${emp.id}', false)">Rimuovi dal Calendario</button>`
-          : `<button class="btn btn-success" onclick="toggleEmpActive('${emp.id}', true)">Riattiva in Reparto</button>`
-        }
-      </td>
-    </tr>`;
-  });
-  document.getElementById('staffBody').innerHTML = html;
-}
-
-function addEmployee() {
-  const name = document.getElementById('newEmpName').value.trim();
-  const role = document.getElementById('newEmpRole').value.trim();
-  if (!name) {
-    alert('Inserisci il nome del collega.');
-    return;
-  }
-  state.employees.push({
-    id: 'emp_' + Date.now(),
-    name,
-    role,
-    active: true
-  });
-  document.getElementById('newEmpName').value = '';
-  document.getElementById('newEmpRole').value = '';
-  saveState('Collega aggiunto al reparto: ' + name);
-  renderStaff();
-  renderCalendar();
-}
-
-function toggleEmpActive(id, activeStatus) {
-  const emp = state.employees.find(e => e.id === id);
-  if (!emp) return;
-  emp.active = activeStatus;
-  saveState(activeStatus ? `${emp.name} riattivato nel calendario.` : `${emp.name} rimosso dal calendario (storico conservato).`);
-  renderStaff();
-  renderCalendar();
-}
-
-function switchTab(tab) {
-  ['cal', 'search', 'staff'].forEach(t => {
-    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
-    document.getElementById('sec-' + t).classList.toggle('active', t === tab);
-  });
-  if (tab === 'cal') renderCalendar();
-  if (tab === 'search') renderSearch();
-  if (tab === 'staff') renderStaff();
-}
-
-renderCalendar();
-</script>
+    render();
+  })();
+  </script>
 </body>
 </html>
