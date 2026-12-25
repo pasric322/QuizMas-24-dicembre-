@@ -503,5 +503,5 @@ window.EXTRA_AVANTI = [
   { q: "Quanti minuti ci sono in mezza giornata (12 ore)?", trueAns: "720", falseAns: "600" },
   { q: "Cosa si usa per giocare a biliardo?", trueAns: "Stecca e bilie", falseAns: "Racchetta" },
   { q: "Che animale ha una lunga coda e salta tra gli alberi mangiando banane?", trueAns: "Scimmia", falseAns: "Orso" },
-  { q: "Qual è il numero dopo il 1999?", trueAns: "2000", falseAns: "1990" }
+  { q: "Qual è il numero dopo il 1999?", trueAns: "2000", falseAns: "1990" },
   ];
