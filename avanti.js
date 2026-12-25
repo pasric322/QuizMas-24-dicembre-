@@ -99,7 +99,7 @@ window.EXTRA_AVANTI = [
   { q: "Dove vive il pinguino?", trueAns: "Al Polo Sud/Ghiaccio", falseAns: "Nel deserto" },
   { q: "Che verso fa l'asino?", trueAns: "Raglia", falseAns: "Miagola" },
   { q: "Qual è il numero dopo il 9?", trueAns: "10", falseAns: "5" },
-  { q: "Di che colore è il limone?", trueAns: "Giallo", falseAns: "Nero" }
+  { q: "Di che colore è il limone?", trueAns: "Giallo", falseAns: "Nero" },
   // Blocco 2 (101-200)
   { q: "Quale animale è noto come il re della foresta?", trueAns: "Leone", falseAns: "Scoiattolo" },
   { q: "Di che colore è il semaforo quando si deve fare attenzione?", trueAns: "Giallo", falseAns: "Viola" },
@@ -503,5 +503,5 @@ window.EXTRA_AVANTI = [
   { q: "Quanti minuti ci sono in mezza giornata (12 ore)?", trueAns: "720", falseAns: "600" },
   { q: "Cosa si usa per giocare a biliardo?", trueAns: "Stecca e bilie", falseAns: "Racchetta" },
   { q: "Che animale ha una lunga coda e salta tra gli alberi mangiando banane?", trueAns: "Scimmia", falseAns: "Orso" },
-  { q: "Qual è il numero dopo il 1999?", trueAns: "2000", falseAns: "1990" },
+  { q: "Qual è il numero dopo il 1999?", trueAns: "2000", falseAns: "1990" }
   ];
