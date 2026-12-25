@@ -979,7 +979,13 @@
       <div id="local-tv-t2" style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-radius:14px;background:#111827;"></div>
     </footer>
   </div>
-
+<script src="parola-buio.js"></script>
+<script src="ruota.js"></script>
+<script src="intesa.js"></script>
+<script src="ghigliottina.js"></script>
+<script src="avanti.js"></script>
+<script src="milionario.js"></script>
+  
   <script>
     /* =========================================================================
        1. NEVE & AUDIO TV SINTETIZZATO
@@ -2725,6 +2731,34 @@
         stage.innerHTML = `<div class="tv-card"><h2 style="font-size:2rem;color:#fbbf24;">Sfida in corso tra ${t0.name} e ${t1.name}!</h2></div>`;
       }
     }
+if (window.EXTRA_PAROLA_BUIO) {
+  DB_PAROLA_BUIO.push(...window.EXTRA_PAROLA_BUIO.map(x => ({ ...x, word: x.word.toUpperCase() })));
+  pbDeck = makeDeck(DB_PAROLA_BUIO.length);
+}
+if (window.EXTRA_RUOTA) {
+  DB_RUOTA.push(...window.EXTRA_RUOTA.map(x => ({ ...x, phrase: x.phrase.toUpperCase() })));
+  ruDeck = makeDeck(DB_RUOTA.length);
+}
+if (window.EXTRA_INTESA) {
+  DB_INTESA.push(...window.EXTRA_INTESA.map(x => ({ ...x, word: x.word.toUpperCase() })));
+  inDeck = makeDeck(DB_INTESA.length);
+}
+if (window.EXTRA_GHIGLIOTTINA) {
+  DB_GHIGLIOTTINA.push(...window.EXTRA_GHIGLIOTTINA);
+  ghDeck = makeDeck(DB_GHIGLIOTTINA.length);
+}
+if (window.EXTRA_AVANTI) {
+  DB_AVANTI.push(...window.EXTRA_AVANTI);
+  avDeck = makeDeck(DB_AVANTI.length);
+}
+if (window.EXTRA_MILIONARIO) {
+  DB_MILIONARIO.push(...window.EXTRA_MILIONARIO);
+  milDecks = {
+    Facile: makeDeck(DB_MILIONARIO.filter(q => q.tier === 'Facile').length),
+    Media: makeDeck(DB_MILIONARIO.filter(q => q.tier === 'Media').length),
+    Difficile: makeDeck(DB_MILIONARIO.filter(q => q.tier === 'Difficile').length)
+  };
+}
 
     window.onload = function () {
       pbResetMatch();
