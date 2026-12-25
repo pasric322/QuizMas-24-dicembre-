@@ -100,7 +100,7 @@ window.EXTRA_AVANTI = [
   { q: "Che verso fa l'asino?", trueAns: "Raglia", falseAns: "Miagola" },
   { q: "Qual è il numero dopo il 9?", trueAns: "10", falseAns: "5" },
   { q: "Di che colore è il limone?", trueAns: "Giallo", falseAns: "Nero" }
-  
+  // Blocco 2 (101-200)
   { q: "Quale animale è noto come il re della foresta?", trueAns: "Leone", falseAns: "Scoiattolo" },
   { q: "Di che colore è il semaforo quando si deve fare attenzione?", trueAns: "Giallo", falseAns: "Viola" },
   { q: "Quante braccia ha un polpo?", trueAns: "Otto", falseAns: "Tre" },
