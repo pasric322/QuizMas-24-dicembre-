@@ -57,4 +57,4 @@ window.EXTRA_PAROLA_BUIO = [
   { word: "CASCATA", cat: "Natura", clue: "Salto d'acqua di un fiume o torrente che precipita dall'alto" },
   { word: "GHIACCIAIO", cat: "Natura", clue: "Enorme massa di ghiaccio perenne tipica dell'alta montagna" },
   { word: "PENISOLA", cat: "Geografia", clue: "Porzione di terra circondata dal mare su tre lati, come l'Italia" },
-  
+  ];
